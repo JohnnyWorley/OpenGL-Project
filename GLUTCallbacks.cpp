@@ -6,9 +6,11 @@
 namespace GLUTCallbacks {
 	namespace { //anonymous namespace, anything inside of here is only visible to parent namespace
 		HelloGL* helloGL = nullptr;
+		InputManager* inputManager = nullptr;
 	}
-	void Init(HelloGL* gl) {
+	void Init(HelloGL* gl, InputManager* im) {
 		helloGL = gl;
+		inputManager = im;
 	}
 
 	void Display() {
@@ -16,7 +18,19 @@ namespace GLUTCallbacks {
 			helloGL->Display();
 		}
 	}
-	void Idle() {
-		std::cout << "Idle";
+	void Timer(int preferredRefreshRate) {
+		int updateTime = glutGet(GLUT_ELAPSED_TIME);
+		helloGL->Update();
+		updateTime = glutGet(GLUT_ELAPSED_TIME) - updateTime;
+		glutTimerFunc(preferredRefreshRate - updateTime, GLUTCallbacks::Timer, preferredRefreshRate);
+	}
+
+	void KeyboardUp(unsigned char key, int x, int y) //keyboard callbacks
+	{
+		inputManager->KeyboardUp(key, x, y);
+	}
+	void KeyboardDown(unsigned char key, int x, int y)
+	{
+		inputManager->KeyboardDown(key, x, y);
 	}
 }

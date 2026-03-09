@@ -2,10 +2,13 @@
 
 
 class HelloGL;
+class InputManager;
 
 namespace GLUTCallbacks {
-	void Init(HelloGL* gl);
+	void Init(HelloGL* gl, InputManager* im);
 	void Display();
-	void Idle();
+	void Timer(int preferredRefresh);
+	void KeyboardUp(unsigned char key, int x, int y);
+	void KeyboardDown(unsigned char key, int x, int y);
 }
 
