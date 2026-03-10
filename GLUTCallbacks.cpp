@@ -29,8 +29,13 @@ namespace GLUTCallbacks {
 	{
 		inputManager->KeyboardUp(key, x, y);
 	}
-	void KeyboardDown(unsigned char key, int x, int y)
-	{
+	void KeyboardDown(unsigned char key, int x, int y) {
 		inputManager->KeyboardDown(key, x, y);
+	}
+	void SpecialKeyboardUp(int key, int x, int y){
+		inputManager->SpecialKeyboardUp(key,x,y);
+	}
+	void SpecialKeyboardDown(int key, int x, int y){
+		inputManager->SpecialKeyboardDown(key, x, y);
 	}
 }

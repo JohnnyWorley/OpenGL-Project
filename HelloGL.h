@@ -19,13 +19,14 @@ public:
 	void Update();
 
 	void DrawTriangle(float x, float y, float size, float rotationSpeed = 1);
-	void DrawSquare(float x, float y, float size, int drawMode = GL_POLYGON);
 	HelloGL(int argc, char* argv[]);
 	~HelloGL(void);
 
-	
 
-//private:
-	float rotation;
+
+	float xRotation;
+	float yRotation;
+	float zRotation;
+	float gravity;
 };
 
