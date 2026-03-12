@@ -10,5 +10,7 @@ namespace GLUTCallbacks {
 	void Timer(int preferredRefresh);
 	void KeyboardUp(unsigned char key, int x, int y);
 	void KeyboardDown(unsigned char key, int x, int y);
+	void SpecialKeyboardUp(int key, int x, int y);
+	void SpecialKeyboardDown(int key, int x, int y);
 }
 

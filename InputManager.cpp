@@ -1,8 +1,8 @@
 #include "InputManager.h"
 
-bool InputManager::keysHeld[256] = { false };
-bool InputManager::keysPressedThisFrame[256] = { false };
-bool InputManager::keysReleasedThisFrame[256] = { false };
+bool InputManager::keysHeld[INPUTKEYAMOUNT] = { false };
+bool InputManager::keysPressedThisFrame[INPUTKEYAMOUNT] = { false };
+bool InputManager::keysReleasedThisFrame[INPUTKEYAMOUNT] = { false };
 
 /// <summary>
 /// Resets all keys pressed and released in the current frame back to false.

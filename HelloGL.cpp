@@ -9,7 +9,7 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 	//Set up GLUT
 	GLUTCallbacks::Init(this, new InputManager(this)); //set up GLUTCallbacks
 	glutInit(&argc, argv); //initialise glut
-	glutSetKeyRepeat(GLUT_KEY_REPEAT_OFF);
+	glutSetKeyRepeat(GLUT_KEY_REPEAT_OFF); //stops keyboard down func being called continously when held, needed for my custom input manager :)
 	glutInitDisplayMode(GLUT_DOUBLE); //enables double buffering
 	glutInitWindowSize(640, 360); //set window size
 	glutCreateWindow("My First OpenGL Window!"); //create window with name
@@ -19,12 +19,15 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 
 	glutKeyboardFunc(GLUTCallbacks::KeyboardDown); //when key is pushed down
 	glutKeyboardUpFunc(GLUTCallbacks::KeyboardUp); //when key is released
-	//glutSpecialFunc()
+	glutSpecialFunc(GLUTCallbacks::SpecialKeyboardDown);
+	glutSpecialUpFunc(GLUTCallbacks::SpecialKeyboardUp);
 
 	glEnable(GL_DEPTH_TEST);
 
 	glLoadIdentity();
 	glClearColor(0,0,0,0);
+
+	
 
 	glutMainLoop(); //begins the main display loop
 }
@@ -32,6 +35,7 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 HelloGL::~HelloGL(void) {
 	std::cout << "HelloGL Destroyed";
 }
+
 
 
 void HelloGL::Display() {
@@ -50,22 +54,26 @@ void HelloGL::Update() {
 	if (xRotation > 360) {
 		xRotation = 0;
 	}
-	if (InputManager::GetKeyDown(KeyInput::E)){
-		start = true;
+
+	if (InputManager::GetKeyHeld(KeyInput::D)) {
+		yRotation++;
 	}
-	if (start) {
-		if (InputManager::GetKeyDown(KeyInput::Space)) {
-			velocityY = 0.05f;
-		}
-		velocityY += gravity;
-		yMovement += velocityY;
+	if (InputManager::GetKeyHeld(KeyInput::A)) {
+		yRotation--;
 	}
-	
+	if (InputManager::GetKeyHeld(KeyInput::W)) {
+		xRotation++;
+	}
+	if (InputManager::GetKeyHeld(KeyInput::S)) {
+		xRotation--;
+	}
 	if (InputManager::GetKeyUp(KeyInput::Escape)){
 		glutLeaveMainLoop();
 	}
-
-
+	Vector3 v(1,25,2321);
+	Vector3 v2(10,10,15);
+	v = v + v2;
+	std::cout << v;
 	InputManager::ResetFrameInput();
 	glutPostRedisplay();
 }
@@ -76,26 +84,32 @@ void HelloGL::Update() {
 /// <param name="x">X Position</param>
 /// <param name="y">Y Position</param>
 /// <param name="size">Size of Triangle</param>
+Transform t;
+
 void HelloGL::DrawTriangle(float x, float y, float size, float rotationSpeed) {
 	glPushMatrix();
 
-	glTranslatef(x, yMovement, 0);
-	glRotatef(xRotation * rotationSpeed, 1, 0, 0);
+
+
+
 	glRotatef(yRotation * rotationSpeed, 0, 1, 0);
 	glRotatef(zRotation * rotationSpeed, 0, 0, 1);
+	glRotatef(xRotation * rotationSpeed, 1, 0, 0);
+
+
 	glScalef(size, size, size);
 
 
 	glBegin(GL_TRIANGLES);
 	{
 		glColor3f(1, 0, 0);//define vertex colour
-		glVertex3f(0.5f, -0.9f, 0); //define vertex position
+		glVertex2f(0.5f, -0.9f); //define vertex position
 
 		glColor3f(0, 1, 0);
-		glVertex3f(-0.5f, -0.9f, 0);
+		glVertex2f(-0.5f, -0.9f);
 
 		glColor3f(0, 0, 1);
-		glVertex3f(0.0f, 0.9f, 0);
+		glVertex2f(0.0f, 0.3f);
 
 
 		glColor3f(1, 1, 1); //resets colour back to default

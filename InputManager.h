@@ -10,7 +10,7 @@ private:
 	static bool keysHeld[INPUTKEYAMOUNT];
 	static bool keysPressedThisFrame[INPUTKEYAMOUNT];
 	static bool keysReleasedThisFrame[INPUTKEYAMOUNT];
-
+	static uintmax_t keysHeldBytes;
 
 public:
 

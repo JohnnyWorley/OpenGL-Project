@@ -1,0 +1,51 @@
+#include "Vector3.h"
+
+Vector3::Vector3() {
+	x = 0;
+	y = 0;
+	z = 0;
+}
+
+Vector3 Vector3::operator+(const Vector3& v) {
+	return Vector3(x + v.x, z + v.z, y + v.y);
+}
+Vector3 Vector3::operator-(const Vector3& v) {
+	return Vector3(x - v.x, z - v.z, y - v.y);
+}
+Vector3 Vector3::operator*(const Vector3& v) {
+	return Vector3(x * v.x, y * v.y, z * v.z);
+}
+Vector3 Vector3::operator*(const int& v) {
+	return Vector3(x * v, y * v, z * v);
+}
+Vector3 Vector3::operator*(const float& v) {
+	return Vector3(x * v, y * v, z * v);
+}
+Vector3 Vector3::operator*(const double& v) {
+	return Vector3(x * v, y * v, z * v);
+}
+
+Vector3 Vector3::operator/(const int& v) {
+	return Vector3(x / v, y / v, z / v);
+}
+
+Vector3 Vector3::operator/(const float& v) {
+	return Vector3(x / v, y / v, z / v);
+}
+
+Vector3 Vector3::operator/(const double& v) {
+	return Vector3(x / v, y / v, z / v);
+}
+
+
+
+Vector3::Vector3(float x, float y, float z) {
+	this->x = x;
+	this->y = y;
+	this->z = z;
+}
+
+std::ostream& operator<<(std::ostream& os, const Vector3& v) {
+	os << "x: " << v.x << " y: " << v.y << " z: " << v.z << "\n";
+	return os;
+}

@@ -7,6 +7,7 @@
 #include "GLUTCallbacks.h"
 
 #include "InputManager.h"
+#include "Transform.h"
 
 #include <iostream>
 
@@ -21,7 +22,6 @@ public:
 	void DrawTriangle(float x, float y, float size, float rotationSpeed = 1);
 	HelloGL(int argc, char* argv[]);
 	~HelloGL(void);
-
 
 
 	float xRotation;
