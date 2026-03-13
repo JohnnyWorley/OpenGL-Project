@@ -127,17 +127,22 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Color3.h" />
+    <ClInclude Include="FileLoader.h" />
     <ClInclude Include="GameObject.h" />
     <ClInclude Include="GLUTCallbacks.h" />
     <ClInclude Include="HelloGL.h" />
     <ClInclude Include="InputManager.h" />
     <ClInclude Include="KeyInput.h" />
+    <ClInclude Include="Mesh.h" />
     <ClInclude Include="stb_image.h" />
     <ClInclude Include="Transform.h" />
     <ClInclude Include="Vector3.h" />
     <ClInclude Include="Vertex.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Color3.cpp" />
+    <ClCompile Include="FileLoader.cpp" />
     <ClCompile Include="GameObject.cpp" />
     <ClCompile Include="GLUTCallbacks.cpp" />
     <ClCompile Include="HelloGL.cpp" />

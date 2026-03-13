@@ -9,7 +9,10 @@
 
 #include "InputManager.h"
 #include "GameObject.h"
+#include "Mesh.h"
 #include "Vertex.h"
+#include "FileLoader.h"
+
 
 #include <iostream>
 
@@ -21,9 +24,7 @@ public:
 	void Display();
 	void Update();
 
-	void DrawTriangle(Transform transform);
-	void DrawSquare(Transform transform);
-	void DrawShape(Transform transform, Vertex* vertex, int vrxc);
+	void DrawShape(Transform transform, Mesh mesh, int vrxc);
 	HelloGL(int argc, char* argv[]);
 	~HelloGL(void);
 
@@ -33,7 +34,6 @@ public:
 	float zRotation;
 	float gravity;
 
-	std::vector<GameObject> objectsInScene;
 
 };
 
