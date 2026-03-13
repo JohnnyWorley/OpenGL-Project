@@ -29,6 +29,9 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 
 	
 
+
+
+
 	glutMainLoop(); //begins the main display loop
 }
 
@@ -37,12 +40,23 @@ HelloGL::~HelloGL(void) {
 }
 
 
+GameObject g(Vector3::Zero);
 
 void HelloGL::Display() {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); //clears the screen
-	DrawTriangle(-0.75f, 0.0f, 0.25f, 1);
+
+	Vertex a(Vector3(0.5f, -0.9f, 0));
+	Vertex b(Vector3(-0.5f, -0.9f, 0));
+	Vertex c(Vector3(0.0f, 0.3f, 0));
+	Vertex vertexs[3] = {
+		a,b,c
+	};
 
 
+	std::cout << a.position;
+
+	g.transform.scale = Vector3::One / 5;
+	DrawShape(g.transform, vertexs, 3);
 	glutSwapBuffers();
 	glFlush(); //send information to the graphics card
 
@@ -56,24 +70,24 @@ void HelloGL::Update() {
 	}
 
 	if (InputManager::GetKeyHeld(KeyInput::D)) {
-		yRotation++;
+		g.transform.rotation.y++;
 	}
 	if (InputManager::GetKeyHeld(KeyInput::A)) {
-		yRotation--;
+		g.transform.rotation.y--;
 	}
 	if (InputManager::GetKeyHeld(KeyInput::W)) {
-		xRotation++;
+		g.transform.rotation.x++;
 	}
 	if (InputManager::GetKeyHeld(KeyInput::S)) {
-		xRotation--;
+		g.transform.rotation.x--;
+
 	}
 	if (InputManager::GetKeyUp(KeyInput::Escape)){
 		glutLeaveMainLoop();
 	}
 	Vector3 v(1,25,2321);
 	Vector3 v2(10,10,15);
-	v = v + v2;
-	std::cout << v;
+	v = v2;
 	InputManager::ResetFrameInput();
 	glutPostRedisplay();
 }
@@ -84,26 +98,26 @@ void HelloGL::Update() {
 /// <param name="x">X Position</param>
 /// <param name="y">Y Position</param>
 /// <param name="size">Size of Triangle</param>
-Transform t;
+void HelloGL::DrawTriangle(Transform transform) {
 
-void HelloGL::DrawTriangle(float x, float y, float size, float rotationSpeed) {
 	glPushMatrix();
 
+	glRotatef(transform.rotation.y, 0, 1, 0);
+	glRotatef(transform.rotation.z, 0, 0, 1);
+	glRotatef(transform.rotation.x, 1, 0, 0);
 
 
+	glScalef(transform.scale.x, transform.scale.y, transform.scale.z);
 
-	glRotatef(yRotation * rotationSpeed, 0, 1, 0);
-	glRotatef(zRotation * rotationSpeed, 0, 0, 1);
-	glRotatef(xRotation * rotationSpeed, 1, 0, 0);
+	glTranslatef(transform.position.x, transform.position.y, transform.position.z);
 
-
-	glScalef(size, size, size);
-
-
+	float array[2] = {
+		0.5f, -0.9f
+	};
 	glBegin(GL_TRIANGLES);
 	{
 		glColor3f(1, 0, 0);//define vertex colour
-		glVertex2f(0.5f, -0.9f); //define vertex position
+		glVertex2fv(array); //define vertex position
 
 		glColor3f(0, 1, 0);
 		glVertex2f(-0.5f, -0.9f);
@@ -113,6 +127,73 @@ void HelloGL::DrawTriangle(float x, float y, float size, float rotationSpeed) {
 
 
 		glColor3f(1, 1, 1); //resets colour back to default
+		glEnd();
+	}
+	glPopMatrix();
+}
+
+void HelloGL::DrawSquare(Transform transform) {
+	glPushMatrix();
+
+	glRotatef(transform.rotation.y, 0, 1, 0);
+	glRotatef(transform.rotation.z, 0, 0, 1);
+	glRotatef(transform.rotation.x, 1, 0, 0);
+
+	glScalef(transform.scale.x, transform.scale.y, transform.scale.z);
+
+	glTranslatef(transform.position.x, transform.position.y, transform.position.z);
+
+	glPointSize(5);
+	
+	glBegin(GL_POINTS);
+	{
+		glColor3f(1,1,1);
+		glVertex3f(-1, -1, -1);
+
+		glColor3f(0, 1, 1);
+		glVertex3f(1, -1, -1);
+		
+		glColor3f(1, 0, 1);
+		glVertex3f(1, 1, -1);
+		
+		glColor3f(1, 1, 0);
+		glVertex3f(-1, 1, -1);
+		
+		glColor3f(0, 0, 1);
+		glVertex3f(-1, -1, 1);
+		
+		glColor3f(0, 1, 0);
+		glVertex3f(1, -1, 1);
+		
+		glColor3f(0, 0, 1);
+		glVertex3f(1, 1, 1);
+		
+		glColor3f(0.5f, 1, 0.3f);
+		glVertex3f(-1, 1, 1);
+
+		glEnd();
+	}
+	glPopMatrix();
+}
+
+void HelloGL::DrawShape(Transform transform, Vertex* vertex, int vrxc) {
+	std::cout << vertex[0].position;
+	glPushMatrix();
+
+	glRotatef(transform.rotation.y, 0, 1, 0);
+	glRotatef(transform.rotation.z, 0, 0, 1);
+	glRotatef(transform.rotation.x, 1, 0, 0);
+
+	glScalef(transform.scale.x, transform.scale.y, transform.scale.z);
+
+	glTranslatef(transform.position.x, transform.position.y, transform.position.z);
+
+
+	glBegin(GL_TRIANGLES);
+	{
+		for (int i = 0; i < vrxc; i++){
+			glVertex3f(vertex[i].position.x, vertex[i].position.y, vertex[i].position.z);
+		}
 		glEnd();
 	}
 	glPopMatrix();

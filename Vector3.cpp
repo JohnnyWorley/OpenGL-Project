@@ -37,6 +37,10 @@ Vector3 Vector3::operator/(const double& v) {
 	return Vector3(x / v, y / v, z / v);
 }
 
+Vector3 Vector3::operator=(Vector3 v) {
+	return Vector3(x = v.x, y = v.y, z = v.z);
+}
+
 
 
 Vector3::Vector3(float x, float y, float z) {
@@ -49,3 +53,13 @@ std::ostream& operator<<(std::ostream& os, const Vector3& v) {
 	os << "x: " << v.x << " y: " << v.y << " z: " << v.z << "\n";
 	return os;
 }
+
+Vector3 Vector3::Zero = Vector3(0,0,0);
+Vector3 Vector3::One = Vector3(1,1,1);
+Vector3 Vector3::MinusOne = Vector3(-1,-1,-1);
+Vector3 Vector3::Up = Vector3(0,1,0);
+Vector3 Vector3::Down = Vector3(0,-1,0);
+Vector3 Vector3::Left = Vector3(-1,0,0);
+Vector3 Vector3::Right = Vector3(1,0,0);
+Vector3 Vector3::Forward = Vector3(0,0,1);
+Vector3 Vector3::Back = Vector3(0,0,-1);
