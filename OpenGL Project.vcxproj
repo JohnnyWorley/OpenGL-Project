@@ -133,6 +133,7 @@
     <ClInclude Include="GLUTCallbacks.h" />
     <ClInclude Include="HelloGL.h" />
     <ClInclude Include="InputManager.h" />
+    <ClInclude Include="I_UpdateableObject.h" />
     <ClInclude Include="KeyInput.h" />
     <ClInclude Include="Mesh.h" />
     <ClInclude Include="stb_image.h" />

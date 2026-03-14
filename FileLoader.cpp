@@ -16,36 +16,38 @@ Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 	Vertex tempVertex(Vector3::Zero);
 	int tempIndice = 0;
 	int vertexCount = 0;
-
+	int indiceCount = 0;
 	while (std::getline(objFile, temp)) {
 		std::stringstream ss(temp);
 		ss >> prefix;
-		if (prefix == "v") {
+		if (prefix == "v") { //if line is vertex data
 			ss >> tempVertex.position.x;
 			ss >> tempVertex.position.y;
 			ss >> tempVertex.position.z;
 			vertexVector.push_back(tempVertex);
 			vertexCount++;
 		}
-		else if (prefix == "f") {
-			
-			std::string tempFString;
-			tempFString = ss.str();
-			std::cout << tempFString << "\n";
-			std::replace(tempFString.begin(), tempFString.end(), '/', ' ');
-			ss.clear();
-			ss << tempFString;
-			
-
-			ss >> tempIndice;
-			indiceVector.push_back(tempIndice - 1);
-			ss >> tempIndice;	
-			indiceVector.push_back(tempIndice - 1);
-			ss >> tempIndice;
-			indiceVector.push_back(tempIndice - 1);
+		else if (prefix == "f") { //if line is face data
+			std::string vert;
+			for(int i = 0; i < 3; i++){
+				ss >> vert;
+				if (vert.find('/')){
+					int slashPosition = vert.find('/');
+					std::string vertexData = vert.substr(0, slashPosition);
+					tempIndice = std::stoi(vertexData);
+					indiceVector.push_back(tempIndice - 1);
+				}
+				else if (vert.find(' ')) {
+					int slashPosition = vert.find(' ');
+					std::string vertexData = vert.substr(0, slashPosition);
+					tempIndice = std::stoi(vertexData);
+					indiceVector.push_back(tempIndice - 1);
+				}
+				else {
+					std::cout << "READ OBJ ERROR: Couldn't read face vertex data.\n";
+				}
+			}
 		}
-		//std::cout << tempVertex.position;
-		
 	}
 	Mesh m;
 	m.vertexs = vertexVector;

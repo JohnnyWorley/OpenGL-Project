@@ -1,6 +1,6 @@
 #include "HelloGL.h"
 GameObject g(Vector3::Zero);
-
+Mesh teapotMesh;
 HelloGL::HelloGL(int argc, char* argv[]) {
 
 	xRotation = 0;
@@ -28,8 +28,9 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 	glLoadIdentity();
 	glClearColor(0,0,0,0);
 
-	g.mesh = FileLoader::LoadOBJ("Models/Teapot.obj");
 
+	teapotMesh = FileLoader::LoadOBJ("Teapot.obj");
+	g.mesh = teapotMesh;
 	glutMainLoop(); //begins the main display loop
 }
 
@@ -48,7 +49,7 @@ void HelloGL::Display() {
 	
 
 
-	g.transform.scale = Vector3::One / 6000;
+	g.transform.scale = Vector3::One / 5;
 	g.transform.position = Vector3(0, -1, 0);
 	
 	DrawShape(g.transform, g.mesh, g.mesh.vertexs.size());
@@ -56,9 +57,7 @@ void HelloGL::Display() {
 	glFlush(); //send information to the graphics card
 	glutSwapBuffers();
 }
-bool start = false;
-float velocityY = 0;
-float yMovement = 0;
+bool wireframeEnabled = false;
 void HelloGL::Update() {
 	if (xRotation > 360) {
 		xRotation = 0;
@@ -75,8 +74,19 @@ void HelloGL::Update() {
 	}
 	if (InputManager::GetKeyHeld(KeyInput::S)) {
 		g.transform.rotation.x--;
-
 	}
+
+	if (InputManager::GetKeyDown(KeyInput::G)){
+		if (!wireframeEnabled){
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+			wireframeEnabled = true;
+		}
+		else {
+			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+			wireframeEnabled = false;
+		}
+	}
+
 	if (InputManager::GetKeyUp(KeyInput::Escape)){
 		glutLeaveMainLoop();
 	}
@@ -85,8 +95,6 @@ void HelloGL::Update() {
 	glutPostRedisplay();
 }
 
-
-//hi
 void HelloGL::DrawShape(Transform transform, Mesh mesh, int vrxc) {
 	glPushMatrix();
 
@@ -100,16 +108,11 @@ void HelloGL::DrawShape(Transform transform, Mesh mesh, int vrxc) {
 	glPointSize(1);
 	glBegin(GL_TRIANGLES);
 	{
-		//std::cout << "Vertexs Array Size: " << mesh.vertexs.size() << "\n";
-		//std::cout << "Indices Array Size: " << mesh.indices.size() << "\n";
 		for (int i = 0; i < mesh.indices.size(); i++) {
-			//std::cout << "I: " << i << "\n";
 			int verticeIndex = mesh.indices[i];
-			//std::cout << "Mesh Indices at I = " << verticeIndex << "\n";
-			if (verticeIndex >= mesh.vertexs.size()) {
-				continue;
-			}
 			Vertex v = mesh.vertexs[verticeIndex];
+			
+			glColor3f(0,0,1);
 			glVertex3f(v.position.x, v.position.y, v.position.z);
 		}
 		glEnd();
