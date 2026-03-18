@@ -78,5 +78,12 @@ public:
 		R_CurlyBracket = 125,
 		Tilde = 126
 	};
+	static enum MouseButtons {
+		Mouse0 = 0,
+		Mouse1 = 1,
+		Mouse2 = 2,
+		ScrollUp = 3,
+		ScrollDown = 4
+	};
 };
 

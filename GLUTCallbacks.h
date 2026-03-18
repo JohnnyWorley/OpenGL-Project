@@ -12,5 +12,8 @@ namespace GLUTCallbacks {
 	void KeyboardDown(unsigned char key, int x, int y);
 	void SpecialKeyboardUp(int key, int x, int y);
 	void SpecialKeyboardDown(int key, int x, int y);
+	void MouseInput(int button, int state, int x, int y);
+	void MouseSceneMovement(int x, int y);
+	void GetMousePosition(int x, int y);
 }
 

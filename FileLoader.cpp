@@ -52,6 +52,5 @@ Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 	Mesh m;
 	m.vertexs = vertexVector;
 	m.indices = indiceVector;
-
 	return m;
 }

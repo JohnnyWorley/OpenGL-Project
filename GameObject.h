@@ -1,8 +1,9 @@
 #pragma once
 #include "Transform.h"
+#include "I_UpdateableObject.h"
 #include "Mesh.h"
 
-class GameObject {
+class GameObject : public I_UpdateableObject {
 public:
 	/// <summary>
 	/// Default Constructor
@@ -13,5 +14,8 @@ public:
 	GameObject(Vector3 position = Vector3::One, Vector3 rotation = Vector3::Zero);
 	Transform transform;
 	Mesh mesh;
+	void Update() {
+
+	}
 };
 

@@ -127,6 +127,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Camera.h" />
     <ClInclude Include="Color3.h" />
     <ClInclude Include="FileLoader.h" />
     <ClInclude Include="GameObject.h" />

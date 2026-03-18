@@ -6,6 +6,11 @@ Vector3::Vector3() {
 	z = 0;
 }
 
+Vector3::Vector3(float x, float y, float z) {
+	this->x = x;
+	this->y = y;
+	this->z = z;
+}
 Vector3 Vector3::operator+(const Vector3& v) {
 	return Vector3(x + v.x, z + v.z, y + v.y);
 }
@@ -41,13 +46,25 @@ Vector3 Vector3::operator=(Vector3 v) {
 	return Vector3(x = v.x, y = v.y, z = v.z);
 }
 
-
-
-Vector3::Vector3(float x, float y, float z) {
-	this->x = x;
-	this->y = y;
-	this->z = z;
+float Vector3::Magnitude() {
+	return std::sqrt((x * x) + (y * y) + (z * z));
 }
+
+void Vector3::Normalize() {
+	float magnitude = Magnitude();
+	if (magnitude == 0) {
+		x = 0;
+		y = 0;
+	}
+	else {
+		x = x / magnitude;
+		y = y / magnitude;
+		z = z / magnitude;
+	}
+}
+
+
+
 
 std::ostream& operator<<(std::ostream& os, const Vector3& v) {
 	os << "x: " << v.x << " y: " << v.y << " z: " << v.z << "\n";

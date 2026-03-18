@@ -12,7 +12,7 @@
 #include "Mesh.h"
 #include "Vertex.h"
 #include "FileLoader.h"
-
+#include "Camera.h"
 
 #include <iostream>
 
@@ -20,19 +20,13 @@ class HelloGL {
 public:
 #define REFRESHRATE 16
 
-
+	Camera* camera;
 	void Display();
 	void Update();
 
 	void DrawShape(Transform transform, Mesh mesh, int vrxc);
 	HelloGL(int argc, char* argv[]);
 	~HelloGL(void);
-
-
-	float xRotation;
-	float yRotation;
-	float zRotation;
-	float gravity;
 
 
 };

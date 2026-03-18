@@ -38,4 +38,13 @@ namespace GLUTCallbacks {
 	void SpecialKeyboardDown(int key, int x, int y){
 		inputManager->SpecialKeyboardDown(key, x, y);
 	}
+	void MouseInput(int button, int state, int x, int y) {
+		inputManager->MouseInput(button, state, x, y);
+	}
+	void MouseSceneMovement(int x, int y) {
+		inputManager->MouseSceneMovement(x, y);
+	}
+	void GetMousePosition(int x, int y) {
+		inputManager->GetMousePosition(x, y);
+	}
 }

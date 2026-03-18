@@ -38,7 +38,8 @@ public:
 	static Vector3 Forward;
 	static Vector3 Back;
 
-
+	float Magnitude();
+	void Normalize();
 };
 
 
