@@ -89,21 +89,19 @@ void InputManager::MouseSceneMovement(int x, int y) {
 		mouseX = x;
 		mouseY = y;
 
-		int xDiff = mouseX - previousMouseX;
-		int yDiff = mouseY - previousMouseY;
+		float xDiff = mouseX - previousMouseX;
+		float yDiff = mouseY - previousMouseY;
 
-		Game->camera->yaw += ((float)xDiff / 100) * 3.14f / 180.0f;
-		Game->camera->pitch -= ((float)yDiff / 100) * 3.14f / 180.0f;
+		Game->camera->yaw += (xDiff / 100) * 3.14f / 180.0f;
+		Game->camera->pitch -= (yDiff / 100) * 3.14f / 180.0f;
 		float radYaw = Game->camera->yaw;
 		float radPitch = Game->camera->pitch;
 
 		Game->camera->center.x = Game->camera->eye.x + cos(radYaw) * cos(radPitch);
 		Game->camera->center.y = Game->camera->eye.y + sin(radPitch);
 		Game->camera->center.z = Game->camera->eye.z + sin(radYaw) * cos(radPitch);
-
-		
-
 		//Screen Wrapping
+
 		if (mouseX > 795) {
 			glutWarpPointer(10, mouseY);
 			previousMouseX = 10;
@@ -124,6 +122,7 @@ void InputManager::MouseSceneMovement(int x, int y) {
 			previousMouseY = 790;
 			mouseY = 790;
 		}
+		
 
 	}
 }
@@ -132,9 +131,7 @@ void InputManager::GetMousePosition(int x, int y) {
 	previousMouseX = mouseX;
 	previousMouseY = mouseY;
 	mouseX = x;
-	mouseY = y;
-	std::cout << mouseX << "\n";
-	
+	mouseY = y;	
 }
 
 

@@ -13,6 +13,7 @@
 #include "Vertex.h"
 #include "FileLoader.h"
 #include "Camera.h"
+#include "DebugTools.h"
 
 #include <iostream>
 

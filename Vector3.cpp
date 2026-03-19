@@ -55,12 +55,23 @@ void Vector3::Normalize() {
 	if (magnitude == 0) {
 		x = 0;
 		y = 0;
+		z = 0;
 	}
 	else {
-		x = x / magnitude;
-		y = y / magnitude;
-		z = z / magnitude;
+		x /= magnitude;
+		y /= magnitude;
+		z /= magnitude;
 	}
+}
+
+
+
+
+Vector3 Vector3::CrossProduct(const Vector3& v1, const Vector3& v2) {
+	float x = (v1.y * v2.z) - (v1.z * v2.y);
+	float y = (v1.z * v2.x) - (v1.x * v2.z);
+	float z = (v1.x * v2.y) - (v1.y * v2.x);
+	return Vector3(x,y,z);
 }
 
 

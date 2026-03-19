@@ -7,6 +7,12 @@ public:
 	Vector3 eye;
 	Vector3 center;
 	Vector3 up;
+
+	Vector3 forward;
+	Vector3 right;
+
+	float sensitivty = 0.01;
+
 	Camera() {
 		eye = Vector3(0,0,1);
 		center = Vector3(0,0,0);

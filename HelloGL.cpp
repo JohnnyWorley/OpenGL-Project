@@ -32,27 +32,11 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 	
 	glClearColor(1,1,1,1);
 
-	Mesh temple = FileLoader::LoadOBJ("Models/Temple.obj");
-	teapotMesh = FileLoader::LoadOBJ("Models/Owlk.obj");
-	g1.mesh = temple;
+	teapotMesh = FileLoader::LoadOBJ("Models/Temple.obj");
+	g1.mesh = teapotMesh;
 	g1.transform.scale = Vector3::One / 5;
-	g1.transform.position = Vector3(2, 0, 0);
+	g1.transform.position = Vector3(0, 0, -3);
 
-	g2.mesh = teapotMesh;
-	g2.transform.scale = Vector3::One / 5;
-	g2.transform.position = Vector3(-2, 0, 0);
-
-
-	g3.mesh = teapotMesh;
-	g3.transform.scale = Vector3::One / 5;
-	g3.transform.position = Vector3(0, 0, 2);
-
-
-	g4.mesh = teapotMesh;
-	g4.transform.scale = Vector3::One / 5;
-	g4.transform.position = Vector3(0, 0, -2);
-
-	
 	
 
 	glMatrixMode(GL_PROJECTION);
@@ -73,29 +57,33 @@ HelloGL::~HelloGL(void) {
 
 
 
-
+Vector3 moveDir; 
 void HelloGL::Display() {
+	
+
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); //clears the screen
 
 	DrawShape(g1.transform, g1.mesh, g1.mesh.indices.size());
-	DrawShape(g2.transform, g2.mesh, g2.mesh.indices.size());
-	DrawShape(g3.transform, g3.mesh, g3.mesh.indices.size());
-	DrawShape(g4.transform, g3.mesh, g4.mesh.indices.size());
+
+	DebugTools::DrawLine(camera->eye, camera->forward);
+
 	glFlush(); //send information to the graphics card
 	glutSwapBuffers();
 }
 bool wireframeEnabled = false;
 void HelloGL::Update() {
 	glLoadIdentity();
+	camera->forward = camera->center - camera->eye;
+	camera->right = Vector3::CrossProduct(camera->up, camera->forward); 
 	gluLookAt
 	(
 		camera->eye.x, camera->eye.y, camera->eye.z, 
 		camera->center.x, camera->center.y, camera->center.z, 
 		camera->up.x, camera->up.y, camera->up.z
 	);
+	
 	if (InputManager::GetKeyHeld(KeyInput::W)) {
-		camera->eye.z -= 0.01f;
-		camera->center.z -= 0.01f;
+		camera->eye = camera->eye + (camera->forward * camera->sensitivty);
 	}
 	if (InputManager::GetKeyHeld(KeyInput::S)) {
 		camera->eye.z += 0.01f;

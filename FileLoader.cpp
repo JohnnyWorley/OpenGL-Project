@@ -13,7 +13,10 @@ Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 
 	std::vector<Vertex> vertexVector;
 	std::vector<int> indiceVector;
+	std::vector<Vector2> texCoordVector;
+
 	Vertex tempVertex(Vector3::Zero);
+	Vector2 tempTexCoord(0,0);
 	int tempIndice = 0;
 	int vertexCount = 0;
 	int indiceCount = 0;
@@ -48,9 +51,15 @@ Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 				}
 			}
 		}
+		else if (prefix == "vt"){
+			ss >> tempTexCoord.x;
+			ss >> tempTexCoord.y;
+			texCoordVector.push_back(tempTexCoord);
+		}
 	}
 	Mesh m;
 	m.vertexs = vertexVector;
 	m.indices = indiceVector;
+	m.textureCoordinates = texCoordVector;
 	return m;
 }
