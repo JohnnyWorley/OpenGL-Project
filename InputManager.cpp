@@ -60,7 +60,6 @@ void InputManager::MouseInput(int button, int state, int x, int y) {
 			mouseButtonsReleasedThisFrame[button] = true;
 			mouseButtonsHeld[button] = false;
 		}
-		std::cout << button << "\n";
 	}
 
 }
@@ -81,8 +80,10 @@ int previousMouseY = 0;
 int mouseX = 0;
 int mouseY = 0;
 
+
+bool mouseJustWarped = false;
 void InputManager::MouseSceneMovement(int x, int y) {
-	if (mouseButtonsHeld[KeyInput::Mouse2] == true) {
+	if (mouseButtonsHeld[KeyInput::Mouse2] == true && !mouseJustWarped) {
 		glutSetCursor(GLUT_CURSOR_NONE);
 		previousMouseX = mouseX;
 		previousMouseY = mouseY;
@@ -102,28 +103,33 @@ void InputManager::MouseSceneMovement(int x, int y) {
 		Game->camera->center.z = Game->camera->eye.z + sin(radYaw) * cos(radPitch);
 		//Screen Wrapping
 
-		if (mouseX > 795) {
+		if (mouseX > Game->screenX - 5) {
 			glutWarpPointer(10, mouseY);
 			previousMouseX = 10;
 			mouseX = 10;
+			mouseJustWarped = true;
 		}
 		else if (mouseX < 5) {
-			glutWarpPointer(790, mouseY);
-			previousMouseX = 790;
-			mouseX = 790;
+			glutWarpPointer(Game->screenX - 10, mouseY);
+			previousMouseX = Game->screenX - 10;
+			mouseX = Game->screenX - 10;
+			mouseJustWarped = true;
 		}
-		if (mouseY > 795) {
+		if (mouseY > Game->screenY - 5) {
 			glutWarpPointer(mouseX, 10);
 			previousMouseY = 10;
-			mouseY = 10;
+			mouseY =  10;
+			mouseJustWarped = true;
 		}
 		else if (mouseY < 5) {
-			glutWarpPointer(mouseX, 790);
-			previousMouseY = 790;
-			mouseY = 790;
+			glutWarpPointer(mouseX, Game->screenY - 10);
+			previousMouseY = Game->screenY - 10;
+			mouseY = Game->screenY - 10;
+			mouseJustWarped = true;
 		}
-		
-
+	}
+	else if (mouseJustWarped) {
+		mouseJustWarped = false;
 	}
 }
 

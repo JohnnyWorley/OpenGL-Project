@@ -36,6 +36,7 @@ namespace GLUTCallbacks {
 		inputManager->SpecialKeyboardUp(key,x,y);
 	}
 	void SpecialKeyboardDown(int key, int x, int y){
+		std::cout << key << "\n";
 		inputManager->SpecialKeyboardDown(key, x, y);
 	}
 	void MouseInput(int button, int state, int x, int y) {

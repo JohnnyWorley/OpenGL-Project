@@ -2,10 +2,12 @@
 Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 	std::ifstream objFile(filePath);
 	if (!objFile.is_open()) {
-		std::cout << "LOAD OBJ ERROR: Unable To Open File. Possibly the directory is wrong.\n";
+		std::cout << "LOAD OBJ ERROR: Unable To Open File at " << filePath << ". Possibly the directory is wrong.\n";
+		return Mesh();
 	}
 	else if (!objFile.good()) {
-		std::cout << "LOAD OBJ ERROR: Unable to Read File.\n";
+		std::cout << "LOAD OBJ ERROR: Unable to Read File " << filePath << "\n";
+		return Mesh();
 	}
 	std::string prefix = "Prefix";
 
@@ -20,6 +22,7 @@ Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 	int tempIndice = 0;
 	int vertexCount = 0;
 	int indiceCount = 0;
+	int texCoordCount = 0;
 	while (std::getline(objFile, temp)) {
 		std::stringstream ss(temp);
 		ss >> prefix;
@@ -54,12 +57,13 @@ Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 		else if (prefix == "vt"){
 			ss >> tempTexCoord.x;
 			ss >> tempTexCoord.y;
-			texCoordVector.push_back(tempTexCoord);
+			//std::cout << "x: " << tempTexCoord.x << " y: " << tempTexCoord.y <<"\n";
+			vertexVector[texCoordCount].textureCoord = tempTexCoord;
 		}
 	}
 	Mesh m;
 	m.vertexs = vertexVector;
 	m.indices = indiceVector;
-	m.textureCoordinates = texCoordVector;
+	//m.textureCoordinates = texCoordVector;
 	return m;
 }

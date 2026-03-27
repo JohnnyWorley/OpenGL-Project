@@ -12,10 +12,10 @@ Vector3::Vector3(float x, float y, float z) {
 	this->z = z;
 }
 Vector3 Vector3::operator+(const Vector3& v) {
-	return Vector3(x + v.x, z + v.z, y + v.y);
+	return Vector3(x + v.x, y + v.y, z + v.z);
 }
 Vector3 Vector3::operator-(const Vector3& v) {
-	return Vector3(x - v.x, z - v.z, y - v.y);
+	return Vector3(x - v.x, y - v.y, z - v.z);
 }
 Vector3 Vector3::operator*(const Vector3& v) {
 	return Vector3(x * v.x, y * v.y, z * v.z);

@@ -14,6 +14,7 @@
 #include "FileLoader.h"
 #include "Camera.h"
 #include "DebugTools.h"
+#include "Scene.h"
 
 #include <iostream>
 
@@ -25,10 +26,11 @@ public:
 	void Display();
 	void Update();
 
-	void DrawShape(Transform transform, Mesh mesh, int vrxc);
+	void DrawMesh(Transform transform, Mesh mesh, int vrxc);
 	HelloGL(int argc, char* argv[]);
 	~HelloGL(void);
-
-
+	
+	int screenX = 800;
+	int screenY = 800;
 };
 
