@@ -1,28 +1,56 @@
 #include "FileLoader.h"
+
+
+//what you are about to read might be the single most confusing thing I have worked with in my time as a programmer
+//i have attempted to comment it adequately
+//i dont even know dude
+
+/// <summary>
+/// Loads an OBJ File from a given path.
+/// </summary>
+/// <param name="filePath">Path to find the OBJ from.</param>
+/// <returns>Mesh with OBJ Data.</returns>
 Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 	std::ifstream objFile(filePath);
+
+	int fileSize = 0;
+	int count = 0;
+
+	int loadedProgress = 0;
+	int previousProgress = 0;
+
+	//Check if there is a file with given name at given directory
 	if (!objFile.is_open()) {
 		std::cout << "LOAD OBJ ERROR: Unable To Open File at " << filePath << ". Possibly the directory is wrong.\n";
 		return Mesh();
 	}
+	//Check if file is readable
 	else if (!objFile.good()) {
 		std::cout << "LOAD OBJ ERROR: Unable to Read File " << filePath << "\n";
 		return Mesh();
 	}
+	objFile.seekg(0, std::ios::end);
+	fileSize = (int)objFile.tellg();
+	std::cout << "File Size of " << filePath << ": " << (fileSize >> 10) << " kilobytes.\n";
+	objFile.seekg(0, std::ios::beg);
 	std::string prefix = "Prefix";
 
 	std::string temp;
 
 	std::vector<Vertex> vertexVector;
-	std::vector<int> indiceVector;
+	std::vector<unsigned int> indiceVector;
 	std::vector<Vector2> texCoordVector;
+	std::vector<unsigned int> texCoordIndiceVector;
+	std::vector<unsigned int> normalsIndiceVector;
+	std::vector<Vector3> normalsVector;
+	std::vector<Vertex> packedVertices;
+	std::vector<unsigned int> packedIndices;
+
 
 	Vertex tempVertex(Vector3::Zero);
-	Vector2 tempTexCoord(0,0);
-	int tempIndice = 0;
-	int vertexCount = 0;
-	int indiceCount = 0;
-	int texCoordCount = 0;
+	Vector2 tempTexCoord(0, 0);
+	Vector3 tempNormal;
+
 	while (std::getline(objFile, temp)) {
 		std::stringstream ss(temp);
 		ss >> prefix;
@@ -31,39 +59,60 @@ Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 			ss >> tempVertex.position.y;
 			ss >> tempVertex.position.z;
 			vertexVector.push_back(tempVertex);
-			vertexCount++;
 		}
 		else if (prefix == "f") { //if line is face data
 			std::string vert;
-			for(int i = 0; i < 3; i++){
-				ss >> vert;
-				if (vert.find('/')){
-					int slashPosition = vert.find('/');
-					std::string vertexData = vert.substr(0, slashPosition);
-					tempIndice = std::stoi(vertexData);
-					indiceVector.push_back(tempIndice - 1);
-				}
-				else if (vert.find(' ')) {
-					int slashPosition = vert.find(' ');
-					std::string vertexData = vert.substr(0, slashPosition);
-					tempIndice = std::stoi(vertexData);
-					indiceVector.push_back(tempIndice - 1);
-				}
-				else {
-					std::cout << "READ OBJ ERROR: Couldn't read face vertex data.\n";
-				}
+			for (int i = 0; i < 3; i++) {
+				std::string vertexData, textureData, normalData;
+
+				std::getline(ss, vertexData, '/');
+				std::getline(ss, textureData, '/');
+				std::getline(ss, normalData, ' ');
+
+				int vIndex = std::stoi(vertexData) - 1;
+				int tIndex = std::stoi(textureData) - 1;
+				int nIndex = std::stoi(normalData) - 1;
+
+				Vertex v;
+				v.position = vertexVector[vIndex].position;
+				v.textureCoord = texCoordVector[tIndex];
+				v.textureCoord.y = -v.textureCoord.y;
+				v.normal = normalsVector[nIndex];
+
+
+				packedVertices.push_back(v);
+				packedIndices.push_back(packedVertices.size() - 1);
 			}
 		}
-		else if (prefix == "vt"){
+		else if (prefix == "vt") {
 			ss >> tempTexCoord.x;
 			ss >> tempTexCoord.y;
 			//std::cout << "x: " << tempTexCoord.x << " y: " << tempTexCoord.y <<"\n";
-			vertexVector[texCoordCount].textureCoord = tempTexCoord;
+			texCoordVector.push_back(tempTexCoord);
+		}
+		else if (prefix == "vn"){
+			ss >> tempNormal.x;
+			ss >> tempNormal.y;
+			ss >> tempNormal.z;
+			normalsVector.push_back(tempNormal);
+
+		}
+		std::streampos currentPos = objFile.tellg();
+		loadedProgress = (((float)currentPos / (float)fileSize) * 100);
+
+		if (loadedProgress > previousProgress) {
+			std::cout << loadedProgress << "% Loaded." << "\n";
+			previousProgress = loadedProgress;
 		}
 	}
+	
+	//std::cout << "100% Loaded\n";
+	std::cout << "Loading Done on model " << filePath << "!\n";
 	Mesh m;
-	m.vertexs = vertexVector;
-	m.indices = indiceVector;
-	//m.textureCoordinates = texCoordVector;
+
+
+	m.vertexs = packedVertices;
+	m.indices = packedIndices;
+
 	return m;
 }

@@ -12,14 +12,12 @@
 #include "Vertex.h"
 #include "Vector2.h"
 #include "Transform.h"
+#include "Texture2D.h"
 struct Mesh {
 	std::vector<Vertex> vertexs;
-	std::vector<int> indices;
-	std::vector<Vector2> textureCoordinates;
-	Vertex* vertexsArray;
-	int* indicesArray;
-	Mesh() {
+	std::vector<unsigned int> indices;
 
-	}
+	Texture2D* texture;
+	
 	void DrawMesh(Transform objectTransform);
 };

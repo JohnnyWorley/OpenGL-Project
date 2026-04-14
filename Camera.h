@@ -20,4 +20,5 @@ public:
 		yaw = -90;
 		pitch = 0;
 	}
+	
 };

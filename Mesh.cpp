@@ -3,28 +3,34 @@
 
 
 void Mesh::DrawMesh(const Transform objectTransform) {
-	glEnableClientState(GL_VERTEX_ARRAY);
-	glEnableClientState(GL_COLOR_ARRAY);
+	if (indices.size() > 0) {
+		glEnable(GL_TEXTURE_2D);
+
+		glEnableClientState(GL_VERTEX_ARRAY);
+		glBindTexture(GL_TEXTURE_2D, texture->textureID);
+		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
 
 
-	glTranslatef(objectTransform.position.x, objectTransform.position.y, objectTransform.position.z);
+		glVertexPointer(3, GL_FLOAT, sizeof(Vertex), &vertexs[0].position);
+		glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &vertexs[0].textureCoord);
 
-	glRotatef(objectTransform.rotation.y, 0, 1, 0);
-	glRotatef(objectTransform.rotation.z, 0, 0, 1);
-	glRotatef(objectTransform.rotation.x, 1, 0, 0);
 
-	glScalef(objectTransform.scale.x, objectTransform.scale.y, objectTransform.scale.z);
-	glBegin(GL_TRIANGLES);
-	{
-		Vertex v;
-		Vector2 vt(0, 0);
-		for (int i = 0; i < indices.size(); i++) {
-			int verticeIndex = indices[i];
-			v = vertexs[verticeIndex];
-			glColor3f(0, 0, 0);
-			glVertex3fv(&v.position.x);
-		}
-		glEnd();
+
+		glTranslatef(objectTransform.position.x, objectTransform.position.y, objectTransform.position.z);
+		glRotatef(objectTransform.rotation.y, 0, 1, 0);
+		glRotatef(objectTransform.rotation.z, 0, 0, 1);
+		glRotatef(objectTransform.rotation.x, 1, 0, 0);
+		glScalef(objectTransform.scale.x, objectTransform.scale.y, objectTransform.scale.z);
+
+
+		glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, indices.data());
+		glDisableClientState(GL_VERTEX_ARRAY);
+		glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+		glDisable(GL_TEXTURE_2D);
 	}
 }
+

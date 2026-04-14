@@ -21,7 +21,6 @@ private:
 
 public:
 	InputManager(HelloGL* game);
-	static void InitialiseInput();
 	static void ResetFrameInput();
 
 	//Alphanumeric Characters

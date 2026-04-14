@@ -15,6 +15,8 @@
 #include "Camera.h"
 #include "DebugTools.h"
 #include "Scene.h"
+#include "stb_image.h"
+
 
 #include <iostream>
 
@@ -26,7 +28,8 @@ public:
 	void Display();
 	void Update();
 
-	void DrawMesh(Transform transform, Mesh mesh, int vrxc);
+	void RenderText(float x, float y, const char* text, Color3 color = Color3::White);
+
 	HelloGL(int argc, char* argv[]);
 	~HelloGL(void);
 	

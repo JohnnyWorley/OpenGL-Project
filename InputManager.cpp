@@ -7,7 +7,7 @@ bool InputManager::mouseButtonsHeld[5] = { false };
 bool InputManager::mouseButtonsPressedThisFrame[5] = { false };
 bool InputManager::mouseButtonsReleasedThisFrame[5] = { false };
 
-std::bitset<256> test;
+//std::bitset<256> test;
 /// <summary>
 /// Resets all keys pressed and released in the current frame back to false.
 /// </summary>
@@ -23,9 +23,6 @@ InputManager::InputManager(HelloGL* game) {
 	
 }
 
-void InputManager::InitialiseInput() {
-	
-}
 
 void InputManager::KeyboardUp(unsigned char key, int x, int y) {
 	keysHeld[tolower(key)] = false;

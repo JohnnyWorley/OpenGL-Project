@@ -2,7 +2,8 @@
 GameObject g1(Vector3(10,0,0));
 GameObject g2(Vector3(5,0,0));
 GameObject g3;
-Mesh teapotMesh;
+Mesh headMesh;
+Mesh eyesMesh;
 Scene scene;
 
 HelloGL::HelloGL(int argc, char* argv[]) {
@@ -17,7 +18,7 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 	glutSetKeyRepeat(GLUT_KEY_REPEAT_OFF); //stops keyboard down func being called continously when held, needed for my custom input manager :)
 	glutInitDisplayMode(GLUT_DOUBLE); //enables double buffering
 	glutInitWindowSize(screenX, screenY); //set window size
-	glutCreateWindow("My First OpenGL Window!"); //create window with name
+	glutCreateWindow("Gar Engine"); //create window with name
 
 	glutDisplayFunc(GLUTCallbacks::Display); //assign the display function of GLUT to Display
 	glutTimerFunc(REFRESHRATE, GLUTCallbacks::Timer, REFRESHRATE);
@@ -30,27 +31,38 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 	glutMotionFunc(GLUTCallbacks::MouseSceneMovement);
 	glutPassiveMotionFunc(GLUTCallbacks::GetMousePosition);
 
+	glEnable(GL_CULL_FACE);
+	glCullFace(GL_BACK);
 	glEnable(GL_DEPTH_TEST);
 
 	
-	glClearColor(1,1,1,1);
 
-	teapotMesh = FileLoader::LoadOBJ("Models/Owlk.obj");
-	g1.mesh = teapotMesh;
-	g1.transform.scale = Vector3::One;
-	g1.transform.position = Vector3(1, 0, -3);
+	glClearColor(0,0,0,0);
 
-	g2.mesh = teapotMesh;
-	g2.transform.scale = Vector3::One;
-	g2.transform.position = Vector3(1, 1, 0);
+	eyesMesh = FileLoader::LoadOBJ("Models/fungus.obj");
+	//headMesh = FileLoader::LoadOBJ("Models/alien.obj");
+
+ 	Texture2D* texture = new Texture2D();
+ 	Texture2D* eyesTexture = new Texture2D();
+
+	//texture->LoadTexture("headTexture.png");
+	//eyesTexture->LoadTexture("eyesTexture.png");
 	
-	g3.mesh = teapotMesh;
-	g3.transform.scale = Vector3::One;
-	g3.transform.position = Vector3(1, -3, 0);
+	headMesh.texture = texture;
+	eyesMesh.texture = eyesTexture;
+
+	g1.mesh = headMesh;
+	g1.transform.scale = Vector3::One;
+	g1.transform.position = Vector3(0, 0, -3);
+
+	g2.mesh = eyesMesh;
+	g2.transform.scale = Vector3::One;
+	g2.transform.position = Vector3::Zero;
+
 
 	scene.root.AddChild(&g1);
 	g1.AddChild(&g2);
-	g2.AddChild(&g3);
+	//g2.AddChild(&g3);
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
@@ -61,7 +73,6 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 	glMatrixMode(GL_MODELVIEW);
 	
 
-	//std::cout << "Scene Object Count (Including Root): " << scene.GetNodeCountFromNode(&scene.root);
 
 
 	glutMainLoop(); //begins the main display loop
@@ -75,23 +86,27 @@ HelloGL::~HelloGL(void) {
 
 
 void HelloGL::Display() {
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); //clears the screen
+	RenderText(400, 400, "");
+
+
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
+	
 	screenX = glutGet(GLUT_WINDOW_WIDTH);
 	screenY = glutGet(GLUT_WINDOW_HEIGHT);
 	glViewport(0, 0, screenX, screenY);
 	gluPerspective(45, (float)screenX / (float)screenY, 0.00001f, 1000);
-	glMatrixMode(GL_MODELVIEW);
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); //clears the screen
 
-	scene.RenderObjectsInScene(&scene.root);
+
+	glMatrixMode(GL_MODELVIEW);
+
 	
+	scene.RenderObjectsInScene(&scene.root);
 	glFlush(); //send information to the graphics card
 	glutSwapBuffers();
 }
-/// <summary>
-/// //////////
-/// </summary>
+
 
 bool wireframeEnabled = false;
 void HelloGL::Update() {
@@ -103,13 +118,12 @@ void HelloGL::Update() {
 		camera->center.x, camera->center.y, camera->center.z, 
 		camera->up.x, camera->up.y, camera->up.z
 	);
+
 	camera->forward = camera->center - camera->eye;
 	camera->forward.Normalize();
 
-	if (InputManager::GetKeyHeld(KeyInput::R)) {
-		g2.transform.rotation.z++;
-	}
-
+	
+	//Camera Movement In Scene
 	if (InputManager::GetKeyHeld(KeyInput::W)) {
 		camera->eye = camera->eye + (camera->forward * camera->sensitivty);
 		camera->center = camera->center + (camera->forward * camera->sensitivty);
@@ -134,14 +148,16 @@ void HelloGL::Update() {
 		camera->center = camera->center + (Vector3::CrossProduct(camera->forward, camera->right) * (camera->sensitivty * 3));
 		camera->eye = camera->eye + (Vector3::CrossProduct(camera->forward, camera->right) * (camera->sensitivty * 3));
 	}
-	
+
 	if (InputManager::GetKeyDown(KeyInput::G)){
 		if (!wireframeEnabled){
 			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+			glDisable(GL_TEXTURE_2D);
 			wireframeEnabled = true;
 		}
 		else {
 			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+			glEnable(GL_TEXTURE_2D);
 			wireframeEnabled = false;
 		}
 	}
@@ -152,38 +168,32 @@ void HelloGL::Update() {
 	if (InputManager::GetMouseUp(KeyInput::Mouse2)) {
 		glutSetCursor(GLUT_CURSOR_INHERIT);
 	}
-
+	scene.CallAllObjectUpdates(&scene.root);
 	InputManager::ResetFrameInput();
 	glutPostRedisplay();
 }
 
-void HelloGL::DrawMesh(Transform transform, Mesh mesh, int vrxc) {
-	glEnableClientState(GL_VERTEX_ARRAY);
-	glEnableClientState(GL_COLOR_ARRAY);
+void HelloGL::RenderText(float x, float y, const char* text, Color3 color) {
 
-	
-
+	glMatrixMode(GL_PROJECTION);
 	glPushMatrix();
-	glTranslatef(transform.position.x, transform.position.y, transform.position.z);
+	glLoadIdentity();
+	gluOrtho2D(0, screenX, 0, screenY);
 
-	glRotatef(transform.rotation.y, 0, 1, 0);
-	glRotatef(transform.rotation.z, 0, 0, 1);
-	glRotatef(transform.rotation.x, 1, 0, 0);
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
 
-	glScalef(transform.scale.x, transform.scale.y, transform.scale.z);
-	glBegin(GL_TRIANGLES);
-	{
-		Vertex v;
-		Vector2 vt(0,0);
-		for (int i = 0; i < mesh.indices.size(); i++) {
-			int verticeIndex = mesh.indices[i];
-			v = mesh.vertexs[verticeIndex];
-			glColor3f(0, 0, 0);
-			glVertex3fv(&v.position.x);
-		}
-		glEnd();
-	}
-	glDisable(GL_TEXTURE_2D);
+	glColor3fv(&color.r);
+	glRasterPos2i(x, y);
+	const unsigned char* textToDisplay = reinterpret_cast<const unsigned char*>(text);
+	glutBitmapString(GLUT_BITMAP_HELVETICA_18, textToDisplay);
 
 	glPopMatrix();
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
+
+
+	glColor3f(1, 1, 1);
 }

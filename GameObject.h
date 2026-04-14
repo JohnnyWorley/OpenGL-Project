@@ -17,9 +17,7 @@ public:
 	Mesh mesh;
 	GameObject* parent;
 	std::vector<GameObject*> children;
-	void Update() {
-
-	}
+	void Update();
 
 	void SetParent(GameObject* parent);
 	void AddChild(GameObject* child);

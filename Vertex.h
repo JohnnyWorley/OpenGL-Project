@@ -10,6 +10,7 @@ public:
 	Vector3 normal;
 	Vertex(Vector3 v){
 		position = v;
+
 	}
 	Vertex() {
 		position = Vector3::Zero;
