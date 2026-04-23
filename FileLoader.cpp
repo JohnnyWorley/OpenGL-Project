@@ -12,6 +12,8 @@
 /// <returns>Mesh with OBJ Data.</returns>
 Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 	std::ifstream objFile(filePath);
+	
+	std::string mtlFilePath;
 
 	int fileSize = 0;
 	int count = 0;
@@ -96,6 +98,11 @@ Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 			ss >> tempNormal.z;
 			normalsVector.push_back(tempNormal);
 
+		}
+		else if (prefix == "mtllib") {
+			std::string name;
+			ss >> name;
+			std::cout << "MTL File Name: " << name << "\n";
 		}
 		std::streampos currentPos = objFile.tellg();
 		loadedProgress = (((float)currentPos / (float)fileSize) * 100);

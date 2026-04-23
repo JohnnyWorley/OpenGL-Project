@@ -10,6 +10,8 @@ void Mesh::DrawMesh(const Transform objectTransform) {
 		glBindTexture(GL_TEXTURE_2D, texture->textureID);
 		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 
+		glEnableClientState(GL_NORMAL_ARRAY);
+
 		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
@@ -17,7 +19,7 @@ void Mesh::DrawMesh(const Transform objectTransform) {
 
 		glVertexPointer(3, GL_FLOAT, sizeof(Vertex), &vertexs[0].position);
 		glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &vertexs[0].textureCoord);
-
+		glNormalPointer(GL_FLOAT, sizeof(Vertex), &vertexs[0].normal);
 
 
 		glTranslatef(objectTransform.position.x, objectTransform.position.y, objectTransform.position.z);
@@ -30,6 +32,7 @@ void Mesh::DrawMesh(const Transform objectTransform) {
 		glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, indices.data());
 		glDisableClientState(GL_VERTEX_ARRAY);
 		glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+		glDisableClientState(GL_NORMAL_ARRAY);
 		glDisable(GL_TEXTURE_2D);
 	}
 }

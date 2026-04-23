@@ -27,6 +27,7 @@ public:
 	Camera* camera;
 	void Display();
 	void Update();
+	void ResizeWindow(int width, int height);
 
 	void RenderText(float x, float y, const char* text, Color3 color = Color3::White);
 

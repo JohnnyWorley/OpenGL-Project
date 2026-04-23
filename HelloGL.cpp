@@ -6,8 +6,40 @@ Mesh headMesh;
 Mesh eyesMesh;
 Scene scene;
 
+
+struct lighting {
+	float ambient[4];
+	float diffuse[4];
+	float specular[4];
+};
+
+struct material {
+	float ambient[4];
+	float diffuse[4];
+	float specular[4];
+	float shininess;
+};
+
+lighting whiteLighting;
+material mat;
+float light0pos[] = { 1,0,0,0};
+
+
+
 HelloGL::HelloGL(int argc, char* argv[]) {
 
+	 whiteLighting = {
+		0.2,0.2,0.2,1.0,
+		0.7,0,0,1.0,
+		0.5,0.5,0.5,1.0
+	};
+
+	 mat = {
+		1,1,1,1,
+		1,1,1,1,
+		1,1,1,1,
+		100.0
+	};
 	
 	screenX = 800;
 	screenY = 800;
@@ -19,6 +51,8 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 	glutInitDisplayMode(GLUT_DOUBLE); //enables double buffering
 	glutInitWindowSize(screenX, screenY); //set window size
 	glutCreateWindow("Gar Engine"); //create window with name
+	glutReshapeFunc(GLUTCallbacks::ResizeWindow);
+
 
 	glutDisplayFunc(GLUTCallbacks::Display); //assign the display function of GLUT to Display
 	glutTimerFunc(REFRESHRATE, GLUTCallbacks::Timer, REFRESHRATE);
@@ -35,25 +69,22 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 	glCullFace(GL_BACK);
 	glEnable(GL_DEPTH_TEST);
 
-	
+	glEnable(GL_LIGHTING);
+	glEnable(GL_LIGHT0);
 
-	glClearColor(0,0,0,0);
+	glClearColor(1,0,1,0);
 
-	eyesMesh = FileLoader::LoadOBJ("Models/fungus.obj");
-	//headMesh = FileLoader::LoadOBJ("Models/alien.obj");
+	headMesh = FileLoader::LoadOBJ("Models/makarov.obj");
 
  	Texture2D* texture = new Texture2D();
- 	Texture2D* eyesTexture = new Texture2D();
 
-	//texture->LoadTexture("headTexture.png");
-	//eyesTexture->LoadTexture("eyesTexture.png");
+	texture->LoadTexture("texture.png");
 	
 	headMesh.texture = texture;
-	eyesMesh.texture = eyesTexture;
 
 	g1.mesh = headMesh;
 	g1.transform.scale = Vector3::One;
-	g1.transform.position = Vector3(0, 0, -3);
+	g1.transform.position = Vector3(1, 0, 0);
 
 	g2.mesh = eyesMesh;
 	g2.transform.scale = Vector3::One;
@@ -61,7 +92,7 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 
 
 	scene.root.AddChild(&g1);
-	g1.AddChild(&g2);
+	g2.SetParent(&g1);
 	//g2.AddChild(&g3);
 
 	glMatrixMode(GL_PROJECTION);
@@ -83,25 +114,14 @@ HelloGL::~HelloGL(void) {
 	delete camera;
 }
 
-
-
+const GLfloat shiny = 100;
 void HelloGL::Display() {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); //clears the screen
-	RenderText(400, 400, "");
 
-
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	
-	screenX = glutGet(GLUT_WINDOW_WIDTH);
-	screenY = glutGet(GLUT_WINDOW_HEIGHT);
-	glViewport(0, 0, screenX, screenY);
-	gluPerspective(45, (float)screenX / (float)screenY, 0.00001f, 1000);
-
-
-	glMatrixMode(GL_MODELVIEW);
+	RenderText(400, 400, "TestText at 400,400");
 
 	
+	//glutSolidSphere(0.25, 20, 20);
 	scene.RenderObjectsInScene(&scene.root);
 	glFlush(); //send information to the graphics card
 	glutSwapBuffers();
@@ -111,6 +131,7 @@ void HelloGL::Display() {
 bool wireframeEnabled = false;
 void HelloGL::Update() {
 	glLoadIdentity();
+
 	camera->right = Vector3::CrossProduct(camera->up, camera->forward); 
 	gluLookAt
 	(
@@ -121,7 +142,18 @@ void HelloGL::Update() {
 
 	camera->forward = camera->center - camera->eye;
 	camera->forward.Normalize();
+	
+	 
+	//glTranslatef(0, 0, 0);
+	glLightfv(GL_LIGHT0, GL_AMBIENT, whiteLighting.ambient);
+	glLightfv(GL_LIGHT0, GL_DIFFUSE, whiteLighting.diffuse);
+	glLightfv(GL_LIGHT0, GL_SPECULAR, whiteLighting.specular);
+	glLightfv(GL_LIGHT0, GL_POSITION, light0pos);
 
+	glMaterialfv(GL_FRONT, GL_AMBIENT, mat.ambient);
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, mat.diffuse);
+	glMaterialfv(GL_FRONT, GL_SPECULAR, mat.specular);
+	glMaterialfv(GL_FRONT, GL_SHININESS, &shiny);
 	
 	//Camera Movement In Scene
 	if (InputManager::GetKeyHeld(KeyInput::W)) {
@@ -171,6 +203,18 @@ void HelloGL::Update() {
 	scene.CallAllObjectUpdates(&scene.root);
 	InputManager::ResetFrameInput();
 	glutPostRedisplay();
+}
+
+void HelloGL::ResizeWindow(int width, int height) {
+	std::cout << "Resized\n";
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+
+	glViewport(0, 0, width, height);
+	gluPerspective(45, (float)width / (float)height, 0.00001f, 1000);
+
+
+	glMatrixMode(GL_MODELVIEW);
 }
 
 void HelloGL::RenderText(float x, float y, const char* text, Color3 color) {

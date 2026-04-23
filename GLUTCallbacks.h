@@ -15,5 +15,7 @@ namespace GLUTCallbacks {
 	void MouseInput(int button, int state, int x, int y);
 	void MouseSceneMovement(int x, int y);
 	void GetMousePosition(int x, int y);
+
+	void ResizeWindow(int width, int height);
 }
 

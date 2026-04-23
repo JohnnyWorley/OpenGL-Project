@@ -48,4 +48,7 @@ namespace GLUTCallbacks {
 	void GetMousePosition(int x, int y) {
 		inputManager->GetMousePosition(x, y);
 	}
+	void ResizeWindow(int width, int height) {
+		helloGL->ResizeWindow(width, height);
+	}
 }

@@ -137,6 +137,7 @@
     <ClInclude Include="InputManager.h" />
     <ClInclude Include="I_UpdateableObject.h" />
     <ClInclude Include="KeyInput.h" />
+    <ClInclude Include="Material.h" />
     <ClInclude Include="Mesh.h" />
     <ClInclude Include="Node.h" />
     <ClInclude Include="Scene.h" />
