@@ -10,6 +10,7 @@
 #include "InputManager.h"
 #include "GameObject.h"
 #include "Mesh.h"
+#include "Light.h"
 #include "Vertex.h"
 #include "FileLoader.h"
 #include "Camera.h"

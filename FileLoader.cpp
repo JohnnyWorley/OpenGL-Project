@@ -100,9 +100,12 @@ Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 
 		}
 		else if (prefix == "mtllib") {
-			std::string name;
-			ss >> name;
-			std::cout << "MTL File Name: " << name << "\n";
+			std::string mtlFileName;
+			ss >> mtlFileName;
+			int mtlFolderPathSlashSplit = filePath.find_last_of('/');
+			std::string mtlFolderPath = filePath.substr(0, mtlFolderPathSlashSplit + 1);
+			mtlFilePath = mtlFolderPath + mtlFileName;
+			
 		}
 		std::streampos currentPos = objFile.tellg();
 		loadedProgress = (((float)currentPos / (float)fileSize) * 100);
@@ -120,6 +123,67 @@ Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 
 	m.vertexs = packedVertices;
 	m.indices = packedIndices;
+	m.material = FileLoader::LoadMTL(mtlFilePath);
 
 	return m;
+}
+
+Material FileLoader::LoadMTL(const std::string& filePath) {
+	std::ifstream mtlFile(filePath);
+	if (!mtlFile.is_open()) {
+		std::cout << "LOAD MTL ERROR: Unable To Open File at " << filePath << ". Possibly the directory is wrong.\n";
+	}
+	//Check if file is readable
+	else if (!mtlFile.good()) {
+		std::cout << "LOAD MTL ERROR: Unable to Read File " << filePath << "\n";
+	}
+
+	std::string tempStringStreamInput;
+	std::string prefix;
+
+	std::string texturePathString;
+	Material material;
+
+	while(std::getline(mtlFile, tempStringStreamInput)){
+		std::stringstream ss(tempStringStreamInput);
+		ss >> prefix;
+		if (prefix == "Ka"){
+			ss >> material.ambient.r;
+			ss >> material.ambient.g;
+			ss >> material.ambient.b;
+		}
+		if (prefix == "Kd"){
+			ss >> material.diffuse.r;
+			ss >> material.diffuse.g;
+			ss >> material.diffuse.b;
+		}
+		if (prefix == "Ks"){
+			ss >> material.specular.r;
+			ss >> material.specular.g;
+			ss >> material.specular.b;
+		}
+		if (prefix == "Ns"){
+			ss >> material.shininess;
+		}
+		if (prefix == "map_Kd"){
+			std::getline(ss, texturePathString);
+			texturePathString.erase(0,1);
+			std::cout << texturePathString << "\n";
+		}
+	}
+
+	std::ifstream test(texturePathString);
+	if (!test.is_open()){
+		std::cout << "Texture File Not Found.\n";
+	}
+	else{
+		std::cout <<"Texture File Found\n";
+	}
+	
+
+
+	char* texturePath = texturePathString.data();
+	material.texture = new Texture2D();
+	material.texture->LoadTexture(texturePath);
+	return material;
 }

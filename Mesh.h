@@ -20,7 +20,6 @@ struct Mesh {
 	std::vector<unsigned int> indices;
 
 	Material material;
-	Texture2D* texture;
 	
 
 	void DrawMesh(Transform objectTransform);

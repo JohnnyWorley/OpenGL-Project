@@ -7,6 +7,9 @@
 
 #include "Vertex.h"
 #include "Mesh.h"
+#include "Material.h"
+
 namespace FileLoader {
 	Mesh LoadOBJ(const std::string& filePath);
+	Material LoadMTL(const std::string& filePath);
 }

@@ -5,42 +5,17 @@ GameObject g3;
 Mesh headMesh;
 Mesh eyesMesh;
 Scene scene;
+Light sun;
 
 
-struct lighting {
-	float ambient[4];
-	float diffuse[4];
-	float specular[4];
-};
-
-struct material {
-	float ambient[4];
-	float diffuse[4];
-	float specular[4];
-	float shininess;
-};
-
-lighting whiteLighting;
-material mat;
-float light0pos[] = { 1,0,0,0};
 
 
 
 HelloGL::HelloGL(int argc, char* argv[]) {
 
-	 whiteLighting = {
-		0.2,0.2,0.2,1.0,
-		0.7,0,0,1.0,
-		0.5,0.5,0.5,1.0
-	};
 
-	 mat = {
-		1,1,1,1,
-		1,1,1,1,
-		1,1,1,1,
-		100.0
-	};
-	
+	sun.position = Vector3(0,1,-2);
+	sun.isGlobalLight = 0;
 	screenX = 800;
 	screenY = 800;
 	camera = new Camera();
@@ -50,9 +25,8 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 	glutSetKeyRepeat(GLUT_KEY_REPEAT_OFF); //stops keyboard down func being called continously when held, needed for my custom input manager :)
 	glutInitDisplayMode(GLUT_DOUBLE); //enables double buffering
 	glutInitWindowSize(screenX, screenY); //set window size
-	glutCreateWindow("Gar Engine"); //create window with name
+	glutCreateWindow("Gar"); //create window with name
 	glutReshapeFunc(GLUTCallbacks::ResizeWindow);
-
 
 	glutDisplayFunc(GLUTCallbacks::Display); //assign the display function of GLUT to Display
 	glutTimerFunc(REFRESHRATE, GLUTCallbacks::Timer, REFRESHRATE);
@@ -69,22 +43,17 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 	glCullFace(GL_BACK);
 	glEnable(GL_DEPTH_TEST);
 
-	glEnable(GL_LIGHTING);
-	glEnable(GL_LIGHT0);
+	//glEnable(GL_LIGHTING);
+	//glEnable(GL_LIGHT0);
 
 	glClearColor(1,0,1,0);
 
-	headMesh = FileLoader::LoadOBJ("Models/makarov.obj");
+	headMesh = FileLoader::LoadOBJ("Models/feesh.obj");
 
- 	Texture2D* texture = new Texture2D();
-
-	texture->LoadTexture("texture.png");
-	
-	headMesh.texture = texture;
 
 	g1.mesh = headMesh;
-	g1.transform.scale = Vector3::One;
-	g1.transform.position = Vector3(1, 0, 0);
+	g1.transform.scale = Vector3::One / 10;
+	g1.transform.position = Vector3(0, 0, 0);
 
 	g2.mesh = eyesMesh;
 	g2.transform.scale = Vector3::One;
@@ -145,15 +114,16 @@ void HelloGL::Update() {
 	
 	 
 	//glTranslatef(0, 0, 0);
-	glLightfv(GL_LIGHT0, GL_AMBIENT, whiteLighting.ambient);
-	glLightfv(GL_LIGHT0, GL_DIFFUSE, whiteLighting.diffuse);
-	glLightfv(GL_LIGHT0, GL_SPECULAR, whiteLighting.specular);
-	glLightfv(GL_LIGHT0, GL_POSITION, light0pos);
+	glLightfv(GL_LIGHT0, GL_AMBIENT, &sun.ambient.r);
+	glLightfv(GL_LIGHT0, GL_DIFFUSE, &sun.diffuse.r);
+	glLightfv(GL_LIGHT0, GL_SPECULAR, &sun.specular.r);
+	glLightfv(GL_LIGHT0, GL_POSITION, &sun.position.x);
 
-	glMaterialfv(GL_FRONT, GL_AMBIENT, mat.ambient);
-	glMaterialfv(GL_FRONT, GL_DIFFUSE, mat.diffuse);
-	glMaterialfv(GL_FRONT, GL_SPECULAR, mat.specular);
-	glMaterialfv(GL_FRONT, GL_SHININESS, &shiny);
+	glMaterialfv(GL_FRONT, GL_AMBIENT, &g1.mesh.material.ambient.r);
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, &g1.mesh.material.diffuse.r);
+	glMaterialfv(GL_FRONT, GL_SPECULAR, &g1.mesh.material.specular.r);
+	glMaterialfv(GL_FRONT, GL_SHININESS, &g1.mesh.material.shininess);
+
 	
 	//Camera Movement In Scene
 	if (InputManager::GetKeyHeld(KeyInput::W)) {
@@ -218,7 +188,7 @@ void HelloGL::ResizeWindow(int width, int height) {
 }
 
 void HelloGL::RenderText(float x, float y, const char* text, Color3 color) {
-
+	glDisable(GL_LIGHTING);
 	glMatrixMode(GL_PROJECTION);
 	glPushMatrix();
 	glLoadIdentity();
@@ -238,6 +208,7 @@ void HelloGL::RenderText(float x, float y, const char* text, Color3 color) {
 	glPopMatrix();
 	glMatrixMode(GL_MODELVIEW);
 
+	glEnable(GL_LIGHTING);
 
 	glColor3f(1, 1, 1);
 }
