@@ -27,7 +27,6 @@ public:
 	Vector4	diffuse;
 	Vector4	specular;
 	Material() {
-		shininess = 0;
 		ambient.r = 0.2f;
 		ambient.g = 0.2f;
 		ambient.b = 0.2f;

@@ -5,7 +5,6 @@
 void Mesh::DrawMesh(const Transform objectTransform) {
 	if (indices.size() > 0) {
 		glEnable(GL_TEXTURE_2D);
-		glEnable(GL_NORMALIZE);
 
 		glEnableClientState(GL_VERTEX_ARRAY);
 		glBindTexture(GL_TEXTURE_2D, material.texture->textureID);
@@ -22,13 +21,16 @@ void Mesh::DrawMesh(const Transform objectTransform) {
 		glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), &vertexs[0].textureCoord);
 		glNormalPointer(GL_FLOAT, sizeof(Vertex), &vertexs[0].normal);
 
+		glMaterialfv(GL_FRONT, GL_AMBIENT, &material.ambient.r);
+		glMaterialfv(GL_FRONT, GL_DIFFUSE, &material.diffuse.r);
+		glMaterialfv(GL_FRONT, GL_SPECULAR, &material.specular.r);
+		glMaterialfv(GL_FRONT, GL_SHININESS, &material.shininess);
 
-
-		glTranslatef(objectTransform.position.x, objectTransform.position.y, objectTransform.position.z);
+		glScalef(objectTransform.scale.x, objectTransform.scale.y, objectTransform.scale.z);
 		glRotatef(objectTransform.rotation.y, 0, 1, 0);
 		glRotatef(objectTransform.rotation.z, 0, 0, 1);
 		glRotatef(objectTransform.rotation.x, 1, 0, 0);
-		glScalef(objectTransform.scale.x, objectTransform.scale.y, objectTransform.scale.z);
+		glTranslatef(objectTransform.position.x, objectTransform.position.y, objectTransform.position.z);
 
 
 		glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, indices.data());
@@ -36,7 +38,6 @@ void Mesh::DrawMesh(const Transform objectTransform) {
 		glDisableClientState(GL_TEXTURE_COORD_ARRAY);
 		glDisableClientState(GL_NORMAL_ARRAY);
 		glDisable(GL_TEXTURE_2D);
-		glDisable(GL_NORMALIZE);
 
 	}
 }

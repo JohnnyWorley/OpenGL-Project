@@ -185,5 +185,7 @@ Material FileLoader::LoadMTL(const std::string& filePath) {
 	char* texturePath = texturePathString.data();
 	material.texture = new Texture2D();
 	material.texture->LoadTexture(texturePath);
+	
 	return material;
 }
+/////
