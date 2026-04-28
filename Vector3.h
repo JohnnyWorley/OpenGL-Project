@@ -41,6 +41,8 @@ public:
 	float Magnitude();
 	void Normalize();
 	static Vector3 CrossProduct(const Vector3& v1, const Vector3& v2);
+	static Vector3 Lerp(Vector3& v1,  Vector3& v2, float interpolation);
+	static Vector3 Lerp(Vector3* v1,  Vector3* v2, float interpolation);
 };
 
 

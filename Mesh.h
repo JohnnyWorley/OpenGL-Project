@@ -20,7 +20,7 @@ struct Mesh {
 	std::vector<unsigned int> indices;
 
 	Material material;
-	
+	bool lit = true;
 
 	void DrawMesh(Transform objectTransform);
 };

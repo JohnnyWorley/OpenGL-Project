@@ -90,11 +90,17 @@ void InputManager::MouseSceneMovement(int x, int y) {
 		float xDiff = mouseX - previousMouseX;
 		float yDiff = mouseY - previousMouseY;
 
+		
 		Game->camera->yaw += (xDiff / 100) * 3.14f / 180.0f;
 		Game->camera->pitch -= (yDiff / 100) * 3.14f / 180.0f;
+		if (Game->camera->pitch > 1.57){
+			Game->camera->pitch = 1.57;
+		}
+		else if (Game->camera->pitch < -1.57){
+			Game->camera->pitch = -1.57;
+		}
 		float radYaw = Game->camera->yaw;
 		float radPitch = Game->camera->pitch;
-
 		Game->camera->center.x = Game->camera->eye.x + cos(radYaw) * cos(radPitch);
 		Game->camera->center.y = Game->camera->eye.y + sin(radPitch);
 		Game->camera->center.z = Game->camera->eye.z + sin(radYaw) * cos(radPitch);

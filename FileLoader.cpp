@@ -142,7 +142,10 @@ Material FileLoader::LoadMTL(const std::string& filePath) {
 	std::string prefix;
 
 	std::string texturePathString;
+	bool map_KdFound = false;
 	Material material;
+	material.texture = new Texture2D();
+
 
 	while(std::getline(mtlFile, tempStringStreamInput)){
 		std::stringstream ss(tempStringStreamInput);
@@ -166,26 +169,23 @@ Material FileLoader::LoadMTL(const std::string& filePath) {
 			ss >> material.shininess;
 		}
 		if (prefix == "map_Kd"){
+			map_KdFound = true;
 			std::getline(ss, texturePathString);
 			texturePathString.erase(0,1);
 			std::cout << texturePathString << "\n";
 		}
 	}
-
-	std::ifstream test(texturePathString);
-	if (!test.is_open()){
-		std::cout << "Texture File Not Found.\n";
+	if (map_KdFound){
+		std::ifstream textureFile(texturePathString);
+		if (!textureFile.is_open()) {
+			std::cout << "Texture File Not Found.\n";
+			material.texture->LoadTexture("Textures/MISSING_TEXTURE.png");
+		}
+		else {
+			std::cout << "Texture File Found\n";
+			char* texturePath = texturePathString.data();
+			material.texture->LoadTexture(texturePath);
+		}
 	}
-	else{
-		std::cout <<"Texture File Found\n";
-	}
-	
-
-
-	char* texturePath = texturePathString.data();
-	material.texture = new Texture2D();
-	material.texture->LoadTexture(texturePath);
-	
 	return material;
 }
-/////

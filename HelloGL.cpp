@@ -1,25 +1,50 @@
 #include "HelloGL.h"
-GameObject g1(Vector3(10,0,0));
-GameObject g2(Vector3(5,0,0));
-GameObject g3;
-Mesh headMesh;
-Mesh eyesMesh;
-Scene scene;
+GameObject map;
+GameObject plane;
+GameObject skybox;
+GameObject trees;
+
+GameObject windmillBase;
+GameObject windmillTurbine;
+GameObject skeleton;
+
+GameObject pendulum1;
+GameObject pendulum2;
+GameObject pendulum3;
+
+Mesh pendulumMesh;
+
+GameObject temple;
+Mesh templeMesh;
+
+Mesh mapMesh;
+Mesh planeMesh;
+Mesh skyboxMesh;
+Mesh treesMesh;
+
+Mesh windmillBaseMesh;
+Mesh windmillTurbineMesh;
+
+Mesh skeletonMesh;
+
+Vector3 sunPosition(610, 473, 248);
+
+Scene desertScene;
+Scene templeScene;
 Light sun;
 
-
-///////////////////
-///////////////////////////////
-/////////
 
 
 HelloGL::HelloGL(int argc, char* argv[]) {
 	sun.position = Vector3(1,1,0);
 	sun.diffuse = Color3(1, 0.9, 0.2);
+	sun.ambient = Color3(0.1,0.1,0);
+	sun.specular = Color3(1,1,1);
 	sun.isGlobalLight = 0;
 	screenX = 800;
 	screenY = 800;
 	camera = new Camera();
+	camera->eye.y = 3;
 	//Set up GLUT
 	glutInit(&argc, argv); //initialise glut (MUST CALL FIRST)
 	GLUTCallbacks::Init(this, new InputManager(this)); //set up GLUTCallbacks
@@ -45,37 +70,84 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 	glCullFace(GL_BACK);
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_TEXTURE_2D);
-		glShadeModel(GL_SMOOTH);
 
 	glEnable(GL_LIGHTING);
 	glEnable(GL_LIGHT0);
 
 	glClearColor(0,0,0,0);
 
-	headMesh = FileLoader::LoadOBJ("Models/crosphere.obj");
+	glShadeModel(GL_SMOOTH);
+
+	mapMesh = FileLoader::LoadOBJ("Models/opengl_desert_map.obj");
+	planeMesh = FileLoader::LoadOBJ("Models/desert_plane.obj");
+	skyboxMesh = FileLoader::LoadOBJ("Models/desert_skybox.obj");
+	treesMesh = FileLoader::LoadOBJ("Models/desert_trees.obj");
+	windmillBaseMesh = FileLoader::LoadOBJ("Models/desert_windmillbase.obj");
+	windmillTurbineMesh = FileLoader::LoadOBJ("Models/desert_windmillturbine.obj");
+	skeletonMesh = FileLoader::LoadOBJ("Models/skeleton.obj");
+	pendulumMesh = FileLoader::LoadOBJ("Models/pendulum.obj");
+	//templeMesh = FileLoader::LoadOBJ("Models/temple.obj");
+
+	map.mesh = mapMesh;
+	map.transform.scale = Vector3::One / 10;
+	map.transform.position = Vector3(0, 0, 0);
+
+	plane.mesh = planeMesh;
+	plane.transform.scale = map.transform.scale;
+	plane.transform.position = Vector3(0,0,0);
+
+	skybox.mesh = skyboxMesh;
+	skybox.transform.position = Vector3::Zero;
+	//skybox.mesh.lit = false;
+
+	trees.mesh = treesMesh;
+	trees.transform.position = Vector3::Zero;
+	trees.transform.scale = map.transform.scale;
+
+	windmillTurbine.mesh = windmillTurbineMesh;
+	windmillTurbine.transform.scale = map.transform.scale;
+	windmillTurbine.transform.position = Vector3(17.9149, 26.4604, -38.2114) / 10;
+	windmillTurbine.transform.rotation = Vector3(0,-45,0);
+
+	windmillBase.mesh = windmillBaseMesh;
+	windmillBase.transform.scale = map.transform.scale;
+	windmillBase.transform.position = Vector3::Zero;
+
+	skeleton.mesh = skeletonMesh;
+	skeleton.transform.scale = Vector3(0.3,0.3,0.3);
+	skeleton.transform.position = Vector3(5.6, 11.3, -1.5);
+	
+	pendulum1.mesh = pendulumMesh;
+	pendulum1.transform.position = Vector3(0,5,0);
+	pendulum1.transform.scale = Vector3(0.1,0.1,0.1);
+
+	pendulum2.mesh = pendulumMesh;
+	pendulum2.transform.position = Vector3(0, 4, 0);
+
+	pendulum3.mesh = pendulumMesh;
+	pendulum3.transform.position = Vector3(0, 4, 0);
+
+	desertScene.root.AddChild(&pendulum1);
+	pendulum1.AddChild(&pendulum2);
+	pendulum2.AddChild(&pendulum3);
+
+	desertScene.root.AddChild(&map);
+	desertScene.root.AddChild(&plane);
+	desertScene.root.AddChild(&trees);
+	desertScene.root.AddChild(&windmillBase);
+	desertScene.root.AddChild(&windmillTurbine);
+	map.AddChild(&skeleton);
 
 
-	g1.mesh = headMesh;
-	g1.transform.scale = Vector3::One / 10;
-	g1.transform.position = Vector3(0, 0, 0);
-	g1.mesh.material.texture = new Texture2D();
 
-	g2.mesh = headMesh;
-	g2.transform.scale = g1.transform.scale;
-	g2.transform.position = Vector3(-2,0,0);
-	g2.transform.rotation = Vector3(-90, 0, 0);
-	////////////
+	desertScene.root.AddChild(&skybox);
 
-
-	scene.root.AddChild(&g1);
-	//scene.root.AddChild(&g2);
-	//g2.AddChild(&g3);
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
 
 	glViewport(0, 0, 800, 800);
-	gluPerspective(45, 1, 0.00001f, 1000);
+	gluPerspective(45, 1, 0.001f, 1000);
 
 	glMatrixMode(GL_MODELVIEW);
 	
@@ -89,86 +161,112 @@ HelloGL::~HelloGL(void) {
 	std::cout << "HelloGL Destroyed";
 	delete camera;
 }
-
-const GLfloat shiny = 100;
+bool lookAtSun = false;
+bool canMoveCamera = true;
 void HelloGL::Display() {
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); //clears the screen
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT); //clears the screen
+	if (DebugTools::uiEnabled) {
+		if (!lookAtSun) {
+			RenderText(screenX / 2, screenY / 15, "Hold SPACE To Look at The Sun", Color3::Black);
+		}
+		else {
+			RenderText(screenX / 2, screenY / 15, "Wow. Isn't It Bright!", Color3::Black);
+		}
 
-	//RenderText(400, 400, "TestText at 400,400");
+		RenderText(screenX / 15, screenY / 1.05, "Press G To Toggle Wirefrane", Color3::Red);
+		RenderText(screenX / 15, screenY / 1.1, "Press L To Toggle Lighting", Color3::Red);
+		RenderText(screenX / 15, screenY / 1.15, "Press F To Toggle Fullscreen", Color3::Red);
+		RenderText(screenX / 15, screenY / 1.2, "Press H To Toggle UI", Color3::Red);
+	}
 
-	
-	//glutSolidSphere(0.25, 20, 20);
-	scene.RenderObjectsInScene(&scene.root);
-	//g1.mesh.DrawMesh(g1.transform);
+	desertScene.RenderObjectsInScene(&desertScene.root);
 	glFlush(); //send information to the graphics card
 	glutSwapBuffers();
 }
 
-
-bool wireframeEnabled = false;
+Vector3 lerpPosB(0,20,0);
 void HelloGL::Update() {
 	glLoadIdentity();
-	camera->right = Vector3::CrossProduct(camera->up, camera->forward); 
-	gluLookAt
-	(
-		camera->eye.x, camera->eye.y, camera->eye.z, 
-		camera->center.x, camera->center.y, camera->center.z, 
-		camera->up.x, camera->up.y, camera->up.z
-	);
+	camera->right = Vector3::CrossProduct(camera->up, camera->forward);
+	if (!lookAtSun) {
+		gluLookAt
+		(
+			camera->eye.x, camera->eye.y, camera->eye.z,
+			camera->center.x, camera->center.y, camera->center.z,
+			camera->up.x, camera->up.y, camera->up.z
+		);
+	}
+	else {
+		Vector3 sunLookAt = (sunPosition - camera->center);
+		gluLookAt
+		(
+			camera->eye.x, camera->eye.y, camera->eye.z,
+			sunLookAt.x, sunLookAt.y, sunLookAt.z,
+			camera->up.x, camera->up.y, camera->up.z
+		);
+	}
 
 	camera->forward = camera->center - camera->eye;
 	camera->forward.Normalize();
-	//sun.ambient = Color3(0, 0, 0);
-	//sun.diffuse = Color3(0, 0, 0);
-	//sun.specular = Color3(0, 0, 0);
+
 	 
-	//glTranslatef(0, 0, 0);
 	glLightfv(GL_LIGHT0, GL_AMBIENT, &sun.ambient.r);
 	glLightfv(GL_LIGHT0, GL_DIFFUSE, &sun.diffuse.r);
 	glLightfv(GL_LIGHT0, GL_SPECULAR, &sun.specular.r);
 	glLightfv(GL_LIGHT0, GL_POSITION, &sun.position.x);
 
 	
-
+	//std::cout << (sin((float)glutGet(GLUT_ELAPSED_TIME) / 1000.0f) + 1) / 2 << "\n";
 	
+
 	//Camera Movement In Scene
-	if (InputManager::GetKeyHeld(KeyInput::W)) {
-		camera->eye = camera->eye + (camera->forward * camera->sensitivty);
-		camera->center = camera->center + (camera->forward * camera->sensitivty);
+	if (canMoveCamera) {
+		if (InputManager::GetKeyHeld(KeyInput::W)) {
+			camera->eye = camera->eye + (camera->forward * camera->sensitivty);
+			camera->center = camera->center + (camera->forward * camera->sensitivty);
+		}
+		if (InputManager::GetKeyHeld(KeyInput::S)) {
+			camera->eye = camera->eye - (camera->forward * camera->sensitivty);
+			camera->center = camera->center - (camera->forward * camera->sensitivty);
+		}
+		if (InputManager::GetKeyHeld(KeyInput::D)) {
+			camera->eye = camera->eye - (camera->right * camera->sensitivty);
+			camera->center = camera->center - (camera->right * camera->sensitivty);
+		}
+		if (InputManager::GetKeyHeld(KeyInput::A)) {
+			camera->eye = camera->eye + (camera->right * camera->sensitivty);
+			camera->center = camera->center + (camera->right * camera->sensitivty);
+		}
+		if (InputManager::GetKeyHeld(KeyInput::Q)) {
+			camera->center = camera->center - (Vector3::CrossProduct(camera->forward, camera->right) * (camera->sensitivty * 3));
+			camera->eye = camera->eye - (Vector3::CrossProduct(camera->forward, camera->right) * (camera->sensitivty * 3));
+		}
+		if (InputManager::GetKeyHeld(KeyInput::E)) {
+			camera->center = camera->center + (Vector3::CrossProduct(camera->forward, camera->right) * (camera->sensitivty * 3));
+			camera->eye = camera->eye + (Vector3::CrossProduct(camera->forward, camera->right) * (camera->sensitivty * 3));
+		}
 	}
-	if (InputManager::GetKeyHeld(KeyInput::S)) {
-		camera->eye = camera->eye - (camera->forward * camera->sensitivty);
-		camera->center = camera->center - (camera->forward * camera->sensitivty);
+	if (InputManager::GetKeyHeld(KeyInput::Space)){
+		lookAtSun = true;
+		canMoveCamera = false;
 	}
-	if (InputManager::GetKeyHeld(KeyInput::D)) {
-		camera->eye = camera->eye - (camera->right * camera->sensitivty);
-		camera->center = camera->center - (camera->right * camera->sensitivty);
+	else{
+		lookAtSun = false;
+		canMoveCamera = true;
 	}
-	if (InputManager::GetKeyHeld(KeyInput::A)) {
-		camera->eye = camera->eye + (camera->right * camera->sensitivty);
-		camera->center = camera->center + (camera->right * camera->sensitivty);
+	if (InputManager::GetKeyDown(KeyInput::G)){
+		DebugTools::ToggleWireFrame();
 	}
-	if (InputManager::GetKeyHeld(KeyInput::Q)) {
-		camera->center = camera->center - (Vector3::CrossProduct(camera->forward, camera->right) * (camera->sensitivty * 3));
-		camera->eye = camera->eye - (Vector3::CrossProduct(camera->forward, camera->right) * (camera->sensitivty * 3));
+	if (InputManager::GetKeyDown(KeyInput::L)){
+		DebugTools::ToggleLighting();
 	}
-	if (InputManager::GetKeyHeld(KeyInput::E)) {
-		camera->center = camera->center + (Vector3::CrossProduct(camera->forward, camera->right) * (camera->sensitivty * 3));
-		camera->eye = camera->eye + (Vector3::CrossProduct(camera->forward, camera->right) * (camera->sensitivty * 3));
+	if (InputManager::GetKeyDown(KeyInput::F)){
+		glutFullScreenToggle();
+	}
+	if (InputManager::GetKeyDown(KeyInput::H)) {
+		DebugTools::ToggleUI();
 	}
 
-	if (InputManager::GetKeyDown(KeyInput::G)){
-		if (!wireframeEnabled){
-			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-			glDisable(GL_TEXTURE_2D);
-			wireframeEnabled = true;
-		}
-		else {
-			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-			glEnable(GL_TEXTURE_2D);
-			wireframeEnabled = false;
-		}
-	}
 
 	if (InputManager::GetKeyUp(KeyInput::Escape)){
 		glutLeaveMainLoop();
@@ -176,24 +274,47 @@ void HelloGL::Update() {
 	if (InputManager::GetMouseUp(KeyInput::Mouse2)) {
 		glutSetCursor(GLUT_CURSOR_INHERIT);
 	}
-	scene.CallAllObjectUpdates(&scene.root);
+	
+
+
+
+	desertScene.CallAllObjectUpdates(&desertScene.root);
 	InputManager::ResetFrameInput();
+
+	float lerpValue = (sin((float)glutGet(GLUT_ELAPSED_TIME) / 1000.0f) + 1) / 2;
+	if (abs(lerpValue) > 0.99){
+	}
+	windmillTurbine.transform.rotation = Vector3::Lerp(new Vector3(0,-45,-25), new Vector3(0,-45,15), lerpValue);
+
+	pendulum1.transform.rotation.z++;
+	pendulum2.transform.rotation.z++;
+	pendulum3.transform.rotation.z++;
 	glutPostRedisplay();
 }
 
 void HelloGL::ResizeWindow(int width, int height) {
-	std::cout << "Resized\n";
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
 
 	glViewport(0, 0, width, height);
-	gluPerspective(45, (float)width / (float)height, 0.00001f, 1000);
-
+	gluPerspective(45, (float)width / (float)height, 0.01, 1000);
+	screenX = width;
+	screenY = height;
 
 	glMatrixMode(GL_MODELVIEW);
 }
 
+int GetTextWidth(const char* string) {
+	int width = 0;
+	std::string tempString(string);
+	for (int i = 0; i < tempString.length(); i++) {
+		width += glutBitmapWidth(GLUT_BITMAP_HELVETICA_18, tempString[i]);
+	}
+	return width;
+}
+
 void HelloGL::RenderText(float x, float y, const char* text, Color3 color) {
+	int textWidth = GetTextWidth(text) / 2;
 	glDisable(GL_LIGHTING);
 	glMatrixMode(GL_PROJECTION);
 	glPushMatrix();
@@ -205,7 +326,7 @@ void HelloGL::RenderText(float x, float y, const char* text, Color3 color) {
 	glLoadIdentity();
 
 	glColor3fv(&color.r);
-	glRasterPos2i(x, y);
+	glRasterPos2i(x - textWidth, y);
 	const unsigned char* textToDisplay = reinterpret_cast<const unsigned char*>(text);
 	glutBitmapString(GLUT_BITMAP_HELVETICA_18, textToDisplay);
 
@@ -213,8 +334,10 @@ void HelloGL::RenderText(float x, float y, const char* text, Color3 color) {
 	glMatrixMode(GL_PROJECTION);
 	glPopMatrix();
 	glMatrixMode(GL_MODELVIEW);
-
-	glEnable(GL_LIGHTING);
+	if (DebugTools::lightingEnabled){
+		glEnable(GL_LIGHTING);
+	}
 
 	glColor3f(1, 1, 1);
 }
+

@@ -19,6 +19,7 @@ public:
 	std::vector<GameObject*> children;
 	void Update();
 
+
 	void SetParent(GameObject* parent);
 	void AddChild(GameObject* child);
 };

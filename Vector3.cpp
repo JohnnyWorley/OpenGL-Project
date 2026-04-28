@@ -64,6 +64,14 @@ void Vector3::Normalize() {
 	}
 }
 
+Vector3 Vector3::Lerp(Vector3& v1, Vector3& v2, float interpolation) {
+	return v1 + (v2 - v1) * interpolation;
+}
+
+Vector3 Vector3::Lerp(Vector3* v1, Vector3* v2, float interpolation) {
+	return *v1 + (*v2 - *v1) * interpolation;
+}
+
 
 
 

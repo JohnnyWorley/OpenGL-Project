@@ -3,6 +3,7 @@
 #include <gl/GL.h>
 #include <gl/GLU.h>
 #include <vector>
+#include <mmsystem.h>
 
 #include "GL/freeglut.h"
 #include "GLUTCallbacks.h"
@@ -17,7 +18,7 @@
 #include "DebugTools.h"
 #include "Scene.h"
 #include "stb_image.h"
-
+#include "RotateWindmill.h"
 
 #include <iostream>
 
