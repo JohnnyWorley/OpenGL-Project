@@ -32,15 +32,27 @@ Vector3 sunPosition(610, 473, 248);
 Scene desertScene;
 Scene templeScene;
 Light sun;
+Light spotLight;
 
 
 
 HelloGL::HelloGL(int argc, char* argv[]) {
+	//Sun Settings
 	sun.position = Vector3(1,1,0);
 	sun.diffuse = Color3(1, 0.9, 0.2);
 	sun.ambient = Color3(0.1,0.1,0);
-	sun.specular = Color3(1,1,1);
-	sun.isGlobalLight = 0;
+	sun.specular = Color3::White;
+	sun.isSpotLight = 0;
+
+
+	//Spot Light Settings
+	spotLight.position = Vector3(0, 1, 0);
+	spotLight.direction = Vector3(0,-1, 0);
+	spotLight.diffuse = Color3(1, 0, 0);
+	spotLight.ambient = Color3(0, 1, 0);
+	spotLight.specular = Color3(1, 1, 1);
+	spotLight.isSpotLight = true;
+
 	screenX = 800;
 	screenY = 800;
 	camera = new Camera();
@@ -73,6 +85,7 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 
 	glEnable(GL_LIGHTING);
 	glEnable(GL_LIGHT0);
+	//glEnable(GL_LIGHT1);
 
 	glClearColor(0,0,0,0);
 
@@ -214,7 +227,20 @@ void HelloGL::Update() {
 	glLightfv(GL_LIGHT0, GL_DIFFUSE, &sun.diffuse.r);
 	glLightfv(GL_LIGHT0, GL_SPECULAR, &sun.specular.r);
 	glLightfv(GL_LIGHT0, GL_POSITION, &sun.position.x);
-
+	/*
+	const GLfloat cutoff = 1.0;
+	const GLfloat exponent = 1.0;
+	glLightfv(GL_LIGHT1, GL_AMBIENT, &spotLight.ambient.r);
+	glLightfv(GL_LIGHT1, GL_DIFFUSE, &spotLight.diffuse.r);
+	glLightfv(GL_LIGHT1, GL_SPECULAR, &spotLight.specular.r);
+	glLightfv(GL_LIGHT1, GL_POSITION, &spotLight.position.x);
+	glLightfv(GL_LIGHT1, GL_SPOT_DIRECTION, &spotLight.direction.x);
+	glLightf(GL_LIGHT1, GL_SPOT_CUTOFF, 160);
+	glLightf(GL_LIGHT1, GL_SPOT_EXPONENT, 0.1);
+	glLightf(GL_LIGHT1, GL_CONSTANT_ATTENUATION, 1);
+	glLightf(GL_LIGHT1, GL_LINEAR_ATTENUATION, 1);
+	glLightf(GL_LIGHT1, GL_QUADRATIC_ATTENUATION, 1);
+	*/
 	
 	//std::cout << (sin((float)glutGet(GLUT_ELAPSED_TIME) / 1000.0f) + 1) / 2 << "\n";
 	
@@ -283,6 +309,7 @@ void HelloGL::Update() {
 
 	float lerpValue = (sin((float)glutGet(GLUT_ELAPSED_TIME) / 1000.0f) + 1) / 2;
 	if (abs(lerpValue) > 0.99){
+
 	}
 	windmillTurbine.transform.rotation = Vector3::Lerp(new Vector3(0,-45,-25), new Vector3(0,-45,15), lerpValue);
 

@@ -4,7 +4,8 @@
 class Light {
 public:
 	Vector3 position;
-	int isGlobalLight = 1;
+	Vector3 direction;
+	int isSpotLight = 1;
 
 	Color3 ambient;
 	Color3 diffuse;
