@@ -115,12 +115,13 @@ Mesh FileLoader::LoadOBJ(const std::string& filePath) {
 			previousProgress = loadedProgress;
 		}
 	}
-	
+	std::string meshName = filePath.substr(filePath.find_last_of('/') + 1, filePath.find_last_of('.'));
+	std::cout << meshName << "\n";
 	//std::cout << "100% Loaded\n";
 	std::cout << "Loading Done on model " << filePath << "!\n";
 	Mesh m;
 
-
+	m.name = meshName;
 	m.vertexs = packedVertices;
 	m.indices = packedIndices;
 	m.material = FileLoader::LoadMTL(mtlFilePath);

@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "HelloGL.h"
 #include <vector>
 class Scene {
 public:
@@ -32,5 +33,18 @@ public:
 		}
 		glPopMatrix();
 	}
+
+	int GetNumberOfObjectsInScene(GameObject* currentObject, int children) {
+		if (currentObject != nullptr) {
+			return children + 1;
+		}
+		else {
+			return 0;
+		}
+		for (int i = 0; i < currentObject->children.size(); i++) {
+			return GetNumberOfObjectsInScene(currentObject->children.at(i), currentObject->children.size());
+		}
+	}
+
 	
 };

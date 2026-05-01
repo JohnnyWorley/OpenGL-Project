@@ -16,6 +16,7 @@
 #include "Material.h"
 
 struct Mesh {
+	std::string name;
 	std::vector<Vertex> vertexs;
 	std::vector<unsigned int> indices;
 

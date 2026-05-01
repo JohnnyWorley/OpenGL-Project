@@ -22,6 +22,7 @@ Mesh planeMesh;
 Mesh skyboxMesh;
 Mesh treesMesh;
 
+
 Mesh windmillBaseMesh;
 Mesh windmillTurbineMesh;
 
@@ -34,7 +35,7 @@ Scene templeScene;
 Light sun;
 Light spotLight;
 
-
+int objectsInScene = 0;
 
 HelloGL::HelloGL(int argc, char* argv[]) {
 	//Sun Settings
@@ -165,7 +166,7 @@ HelloGL::HelloGL(int argc, char* argv[]) {
 	glMatrixMode(GL_MODELVIEW);
 	
 
-
+	objectsInScene = desertScene.GetNumberOfObjectsInScene(&desertScene.root, desertScene.root.children.size());
 
 	glutMainLoop(); //begins the main display loop
 }
@@ -176,7 +177,9 @@ HelloGL::~HelloGL(void) {
 }
 bool lookAtSun = false;
 bool canMoveCamera = true;
+
 void HelloGL::Display() {
+	std::string objInSceneString = "Objects In Scene: " + std::to_string(objectsInScene);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT); //clears the screen
 	if (DebugTools::uiEnabled) {
 		if (!lookAtSun) {
@@ -190,6 +193,9 @@ void HelloGL::Display() {
 		RenderText(screenX / 15, screenY / 1.1, "Press L To Toggle Lighting", Color3::Red);
 		RenderText(screenX / 15, screenY / 1.15, "Press F To Toggle Fullscreen", Color3::Red);
 		RenderText(screenX / 15, screenY / 1.2, "Press H To Toggle UI", Color3::Red);
+
+		RenderText(screenX / 15, screenY / 1.4, objInSceneString.data(), Color3::Blue);
+
 	}
 
 	desertScene.RenderObjectsInScene(&desertScene.root);
@@ -308,9 +314,6 @@ void HelloGL::Update() {
 	InputManager::ResetFrameInput();
 
 	float lerpValue = (sin((float)glutGet(GLUT_ELAPSED_TIME) / 1000.0f) + 1) / 2;
-	if (abs(lerpValue) > 0.99){
-
-	}
 	windmillTurbine.transform.rotation = Vector3::Lerp(new Vector3(0,-45,-25), new Vector3(0,-45,15), lerpValue);
 
 	pendulum1.transform.rotation.z++;
